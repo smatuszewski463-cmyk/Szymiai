@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anom AI – Chat</title>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<style>
+:root{--bg:#06070a;--bg2:#0c0e13;--bg3:#111318;--bg4:#161920;--border:rgba(255,255,255,0.07);--bh:rgba(255,255,255,0.14);--accent:#5b7fff;--accent2:#a78bfa;--ag:rgba(91,127,255,0.22);--text:#f0f2f8;--muted:#6b7280;--soft:#9ca3af;--sw:232px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+
+.app{display:flex;height:100vh;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sw);flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow:hidden;z-index:10;}
+.sb-head{padding:16px 14px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.sb-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none;}
+.btn-nc{width:30px;height:30px;border-radius:8px;background:var(--accent);border:none;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:all .2s;box-shadow:0 0 12px var(--ag);}
+.btn-nc:hover{background:#7090ff;transform:scale(1.05);}
+.sb-search{padding:10px 12px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.sb-sw{position:relative;}
+.sb-sw i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none;}
+.sb-sw input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 10px 7px 30px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+.sb-sw input::placeholder{color:var(--muted);}
+.sb-sw input:focus{border-color:var(--accent);}
+.sb-label{padding:12px 14px 4px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;}
+.convs{flex:1;overflow-y:auto;padding:4px 8px;}
+.convs::-webkit-scrollbar{width:3px;}
+.convs::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:99px;}
+.conv-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;cursor:pointer;transition:all .15s;position:relative;user-select:none;}
+.conv-item:hover{background:rgba(255,255,255,0.04);}
+.conv-item.active{background:rgba(91,127,255,0.1);}
+.conv-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2px;background:var(--accent);border-radius:99px;}
+.ci{font-size:13px;color:var(--muted);flex-shrink:0;}
+.conv-item.active .ci{color:var(--accent);}
+.cn{font-size:13px;color:var(--soft);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.conv-item.active .cn{color:var(--text);}
+.ct{font-size:11px;color:var(--muted);flex-shrink:0;}
+.sb-user{border-top:1px solid var(--border);padding:12px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;cursor:pointer;transition:background .2s;}
+.sb-user:hover{background:rgba(255,255,255,0.03);}
+.uav{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(91,127,255,0.3);flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;}
+.uinfo{flex:1;min-width:0;}
+.uname{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.uemail{font-size:11px;color:var(--muted);}
+.usett{font-size:16px;color:var(--muted);flex-shrink:0;transition:color .2s;}
+.sb-user:hover .usett{color:var(--text);}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0;}
+.topbar{height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;background:var(--bg2);}
+.tb-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:350px;}
+.tb-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.tb-btn{width:32px;height:32px;border-radius:8px;background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s;}
+.tb-btn:hover{background:var(--bg3);border-color:var(--bh);color:var(--text);}
+.btn-tpl{display:flex;align-items:center;gap:7px;padding:6px 14px;background:rgba(91,127,255,0.1);border:1px solid rgba(91,127,255,0.25);border-radius:8px;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.btn-tpl:hover{background:rgba(91,127,255,0.18);border-color:rgba(91,127,255,0.4);}
+.btn-admin-tb{display:flex;align-items:center;gap:7px;padding:6px 14px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:8px;color:#f59e0b;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.btn-admin-tb:hover{background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.45);}
+
+/* ── MESSAGES ── */
+.msgs-wrap{overflow-y:auto;padding:28px 0;display:flex;flex-direction:column;min-height:0;}
+.msgs-wrap::-webkit-scrollbar{width:4px;}
+.msgs-wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.07);border-radius:99px;}
+.msgs-inner{max-width:800px;margin:0 auto;width:100%;padding:0 24px;display:flex;flex-direction:column;gap:2px;}
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;min-height:300px;}
+.w-anom-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:58px;letter-spacing:-2.5px;line-height:1;background:linear-gradient(135deg,#fff 0%,var(--accent) 55%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:20px;filter:drop-shadow(0 0 32px rgba(91,127,255,.45));}
+.w-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;letter-spacing:-.5px;margin-bottom:10px;}
+.w-sub{font-size:15px;color:var(--muted);max-width:420px;line-height:1.7;}
+.w-chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:24px;max-width:620px;}
+.chip{padding:8px 15px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--soft);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px;}
+.chip:hover{border-color:var(--bh);color:var(--text);background:var(--bg4);transform:translateY(-1px);}
+.chip i{color:var(--accent);}
+.msg{display:flex;gap:14px;padding:10px 0;animation:msgIn .25s ease both;}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.msg.user{flex-direction:row-reverse;}
+.mav{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;margin-top:2px;}
+.mav.ai-av{background:var(--bg3);border:1px solid var(--border);overflow:hidden;padding:0;position:relative;display:block;}.mav.ai-av img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;}
+.mav.u-av{background:linear-gradient(135deg,#374151,#1f2937);}
+.mbubble{max-width:80%;}
+.msg.user .mbubble{display:flex;flex-direction:column;align-items:flex-end;}
+.msender{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+.msg.user .msender{text-align:right;}
+.mcontent{padding:13px 17px;border-radius:14px;font-size:14.5px;line-height:1.8;color:var(--text);word-break:break-word;}.mcontent:has(.typing){padding:7px 10px;}
+.msg.ai .mcontent{background:rgba(255,255,255,0.028);border:1px solid var(--border);border-radius:4px 14px 14px 14px;}
+.msg.user .mcontent{background:rgba(91,127,255,0.12);border:1px solid rgba(91,127,255,0.22);border-radius:14px 4px 14px 14px;}
+.msg.user .msg-attachments{justify-content:flex-end;}
+.gen-img-wrap{margin:10px 0;}
+.gen-img-wrap img{max-width:100%;border-radius:12px;border:1px solid var(--border);display:block;cursor:pointer;}
+.gen-img-wrap img:hover{opacity:.9;}
+.gen-img-wrap .gen-img-meta{font-size:11px;color:var(--muted);margin-top:5px;}
+.gen-img-loading{display:flex;align-items:center;gap:8px;padding:12px 16px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;font-size:13px;color:var(--muted);}
+.gen-img-loading i{font-size:18px;color:var(--accent);animation:spin 1.2s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.mcontent pre{background:var(--bg);border:1px solid rgba(255,255,255,0.09);border-radius:10px;padding:14px 16px;margin:12px 0;overflow-x:auto;position:relative;}
+.mcontent pre code{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.65;background:transparent;padding:0;border-radius:0;}
+.mcontent code:not(pre code){font-family:'JetBrains Mono',monospace;font-size:12.5px;background:rgba(255,255,255,0.07);padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,0.08);}
+.mcontent p{margin-bottom:6px;}
+.mcontent p:last-child{margin-bottom:0;}
+.mcontent ul,mcontent ol{padding-left:20px;margin:6px 0;}
+.mcontent li{margin-bottom:4px;}
+.mcontent strong{color:var(--text);font-weight:600;}
+.pre-header{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.04);border-bottom:1px solid rgba(255,255,255,0.07);padding:6px 12px;border-radius:10px 10px 0 0;margin:-14px -16px 10px;}
+.pre-lang{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.pre-copy{font-size:12px;color:var(--muted);cursor:pointer;background:transparent;border:none;padding:3px 7px;border-radius:5px;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.pre-copy:hover{background:rgba(255,255,255,0.07);color:var(--text);}
+
+.mactions{display:flex;gap:5px;margin-top:7px;}
+.msg.user .mactions{justify-content:flex-end;}
+.mact{width:26px;height:26px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s;}
+.mact:hover{background:var(--bg3);border-color:var(--border);color:var(--text);}
+.typing{display:flex;gap:5px;padding:7px 10px;align-items:center;}
+.tdot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.35;animation:tp 1.4s ease infinite;}
+.tdot:nth-child(2){animation-delay:.2s;}
+.tdot:nth-child(3){animation-delay:.4s;}
+@keyframes tp{0%,80%,100%{opacity:.3;transform:scale(1);}40%{opacity:1;transform:scale(1.2);}}
+.typing-lbl{font-size:11px;color:var(--muted);margin-left:5px;display:flex;align-items:center;gap:4px;opacity:.85;animation:fadein .3s ease;}.typing-lbl i{font-size:12px;color:var(--accent);}
+@keyframes fadein{from{opacity:0;}to{opacity:.8;}}
+.think-block{background:rgba(167,139,250,0.05);border:1px solid rgba(167,139,250,0.18);border-radius:10px;margin:10px 0;overflow:hidden;transition:border-color .2s;}
+.think-block:hover{border-color:rgba(167,139,250,0.3);}
+.think-header{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;font-size:13px;color:var(--accent2);font-weight:600;user-select:none;transition:background .15s;}
+.think-header:hover{background:rgba(167,139,250,0.07);}
+.think-header i.ri-brain-line{font-size:15px;flex-shrink:0;}
+.think-header span{flex:1;}
+.think-arrow{transition:transform .28s cubic-bezier(.4,0,.2,1);font-size:16px;flex-shrink:0;transform:rotate(-90deg);}
+.think-block.open .think-arrow{transform:rotate(0deg);}
+.think-body{max-height:0;overflow:hidden;font-size:13px;color:var(--muted);line-height:1.72;padding:0 14px;transition:max-height .4s cubic-bezier(.4,0,.2,1),padding .25s ease;}
+.think-block.open .think-body{max-height:800px;padding:10px 14px 14px;border-top:1px solid rgba(167,139,250,0.12);}
+.inp-area{padding:12px 24px 18px;flex-shrink:0;border-top:1px solid var(--border);background:var(--bg);position:relative;z-index:1;}
+.inp-wrap{max-width:800px;margin:0 auto;}
+.file-prevs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.fchip{display:flex;flex-direction:column;background:var(--bg3);border:1px solid var(--border);border-radius:10px;max-width:220px;overflow:hidden;animation:cin .2s ease;}
+@keyframes cin{from{opacity:0;transform:scale(.95);}to{opacity:1;transform:scale(1);}}
+.fchip-thumb{width:100%;max-height:90px;object-fit:cover;display:none;border-bottom:1px solid var(--border);}
+.fchip-thumb.active{display:block;}
+.fchip-main{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;}
+.fchip-icon{font-size:18px;flex-shrink:0;color:var(--accent);}
+.fchip-info{flex:1;min-width:0;}
+.fchip-name{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fchip-size{font-size:11px;color:var(--muted);}
+.fchip-rm{font-size:14px;color:var(--muted);cursor:pointer;flex-shrink:0;transition:color .15s;}
+.fchip-rm:hover{color:#f87171;}
+.fchip-progress{height:3px;background:rgba(255,255,255,0.06);display:none;}
+.fchip-progress.active{display:block;}
+.fchip-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s ease;}
+.fchip-status{font-size:10px;color:var(--muted);padding:2px 10px 5px;display:none;}
+.fchip-status.active{display:block;}
+.msg-attachments{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;}
+.msg-file-chip{display:flex;flex-direction:column;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:10px;max-width:200px;overflow:hidden;}
+.msg-file-chip .mfc-thumb{width:100%;max-height:80px;object-fit:cover;border-bottom:1px solid rgba(255,255,255,0.07);}
+.msg-file-chip .mfc-body{display:flex;align-items:center;gap:7px;padding:6px 10px;}
+.msg-file-chip .mfc-icon{font-size:16px;color:var(--accent);flex-shrink:0;}
+.msg-file-chip .mfc-info{flex:1;min-width:0;}
+.msg-file-chip .mfc-name{font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);}
+.msg-file-chip .mfc-meta{font-size:10px;color:var(--muted);}
+
+.inp-box{background:#0d0f16;border:1px solid var(--border);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,box-shadow .2s;}
+.inp-box:focus-within{border-color:rgba(91,127,255,0.45);box-shadow:0 0 0 3px rgba(91,127,255,0.07);}
+.inp-box textarea{background:transparent;border:none;outline:none;resize:none;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);line-height:1.6;min-height:24px;max-height:200px;overflow-y:auto;width:100%;}
+.inp-box textarea::placeholder{color:var(--muted);}
+.inp-box textarea::-webkit-scrollbar{width:3px;}
+.inp-box textarea::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+.inp-bot{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.inp-l,.inp-r{display:flex;align-items:center;gap:8px;}
+.iib{width:32px;height:32px;border-radius:8px;background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s;}
+.iib:hover{background:var(--bg3);border-color:var(--bh);color:var(--text);}
+.msel-wrap{position:relative;}
+.msel{display:flex;align-items:center;gap:5px;padding:4px 8px 4px 6px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:all .2s;font-size:11.5px;font-weight:600;color:var(--soft);font-family:'DM Sans',sans-serif;}
+.msel:hover{border-color:var(--bh);color:var(--text);}
+.msel .mi{font-size:14px;color:var(--accent);}
+.msel .chv{font-size:13px;color:var(--muted);}
+.mdrop{position:absolute;bottom:calc(100% + 8px);right:0;background:var(--bg3);border:1px solid var(--border);border-radius:12px;min-width:170px;overflow:visible;box-shadow:0 20px 60px rgba(0,0,0,0.55);opacity:0;pointer-events:none;transform:translateY(6px);transition:all .2s;z-index:100;}
+.mdrop::-webkit-scrollbar{width:4px;}
+.mdrop::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px;}
+.mdrop.open{opacity:1;pointer-events:all;transform:translateY(0);}
+.mdrop-hd{padding:10px 14px 6px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;}
+.mopt{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;transition:background .15s;}
+.mopt:hover{background:rgba(255,255,255,0.04);}
+.mopt.sel{background:rgba(91,127,255,0.08);}
+.mopt-ico{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.mopt-svg-ico{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(255,255,255,0.04);}
+.mopt-name{font-size:12px;font-weight:600;color:var(--text);}
+.mopt-sub{font-size:11px;color:var(--muted);}
+.mopt-chk{margin-left:auto;font-size:15px;color:var(--accent);}
+
+.send-btn{width:36px;height:36px;border-radius:10px;background:var(--accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all .2s;box-shadow:0 0 14px var(--ag);flex-shrink:0;}
+.send-btn:hover{background:#7090ff;transform:scale(1.05);}
+.send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.inp-hint{text-align:center;font-size:12px;color:var(--muted);margin-top:8px;}
+.ctx-menu{position:fixed;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:6px;min-width:170px;z-index:500;box-shadow:0 16px 40px rgba(0,0,0,.55);opacity:0;pointer-events:none;transform:scale(.97);transition:all .15s;transform-origin:top left;}
+.ctx-menu.open{opacity:1;pointer-events:all;transform:scale(1);}
+.ctx-i{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;cursor:pointer;transition:background .15s;font-size:13.5px;}
+.ctx-i:hover{background:rgba(255,255,255,.05);}
+.ctx-i.danger{color:#f87171;}
+.ctx-i.danger:hover{background:rgba(248,113,113,.08);}
+.ctx-div{height:1px;background:var(--border);margin:4px 0;}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(16px);z-index:300;display:none;pointer-events:none;}
+.modal-ov.open{display:flex;align-items:center;justify-content:center;pointer-events:all;opacity:1;}
+.mbox{background:var(--bg3);border:1px solid var(--border);border-radius:22px;padding:40px 36px;width:430px;max-width:92vw;text-align:center;transform:translateY(16px) scale(.97);transition:transform .25s;box-shadow:0 30px 80px rgba(0,0,0,.65);}
+.modal-ov.open .mbox{transform:translateY(0) scale(1);}
+.mico{font-size:40px;color:var(--accent);margin-bottom:16px;}
+.mtitle{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;}
+.mdesc{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:24px;}
+.minput{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-size:15px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;margin-bottom:16px;}
+.minput:focus{border-color:var(--accent);}
+.minput::placeholder{color:var(--muted);}
+.mbtn{width:100%;padding:13px;background:var(--accent);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;box-shadow:0 0 20px var(--ag);}
+.mbtn:hover{background:#7090ff;}
+.mbtn-ghost{width:100%;margin-top:10px;padding:11px;background:transparent;border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.mbtn-ghost:hover{border-color:var(--bh);color:var(--text);}
+.tpl-box{width:580px;max-width:92vw;text-align:left;padding:32px;}
+.tpl-box .mtitle{font-size:20px;text-align:center;margin-bottom:24px;}
+.tpl-cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tpl-cat{background:var(--bg4);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s;}
+.tpl-cat:hover{border-color:rgba(91,127,255,.3);background:rgba(91,127,255,.04);}
+.tpl-cat.sel{border-color:var(--accent);background:rgba(91,127,255,.08);}
+.tpl-cat-ico{font-size:26px;margin-bottom:10px;display:block;line-height:1;}
+.tpl-cat-name{font-weight:700;font-size:14px;margin-bottom:4px;}
+.tpl-cat-sub{font-size:12px;color:var(--muted);}
+.tpl-subs{margin-top:16px;}
+.tpl-sub-lbl{font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.8px;font-weight:600;}
+.tpl-sub-grid{display:flex;flex-wrap:wrap;gap:8px;}
+.tpl-chip{padding:6px 14px;background:var(--bg4);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer;transition:all .15s;color:var(--soft);}
+.tpl-chip:hover{border-color:var(--bh);color:var(--text);}
+.tpl-chip.sel{border-color:var(--accent);background:rgba(91,127,255,.1);color:var(--accent);font-weight:600;}
+.tpl-acts{display:flex;gap:10px;margin-top:20px;}
+.tpl-cancel{flex:1;padding:12px;background:transparent;border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.tpl-cancel:hover{border-color:var(--bh);color:var(--text);}
+.tpl-apply{flex:1;padding:12px;background:var(--accent);border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.tpl-apply:hover{background:#7090ff;}
+
+.conv-rename-input{background:transparent;border:none;outline:none;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;width:100%;border-bottom:1px solid var(--accent);}
+.admin-tab{padding:10px 18px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;transition:all .15s;}
+.admin-tab:hover{color:var(--text);}
+.admin-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.flag-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;transition:border-color .15s;}
+.flag-card:hover{border-color:rgba(248,113,113,0.3);}
+.flag-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.flag-user{display:flex;align-items:center;gap:8px;}
+.flag-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.flag-name{font-size:13px;font-weight:600;}
+.flag-email{font-size:11px;color:var(--muted);}
+.flag-time{font-size:11px;color:var(--muted);}
+.flag-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;}
+.flag-badge.warn{background:rgba(251,191,36,0.12);color:#fbbf24;border:1px solid rgba(251,191,36,0.25);}
+.flag-badge.danger{background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.25);}
+.flag-msg{font-size:13px;color:var(--soft);line-height:1.65;background:var(--bg4);border-radius:8px;padding:10px 12px;margin-top:6px;border:1px solid var(--border);}
+.flag-msg strong{color:var(--text);font-weight:600;}
+.flag-actions{display:flex;gap:6px;margin-top:10px;}
+.flag-btn{padding:5px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;border:none;transition:all .15s;}
+.flag-btn.dismiss{background:var(--bg4);color:var(--muted);}
+.flag-btn.dismiss:hover{background:var(--bg3);color:var(--text);}
+.flag-btn.ban{background:rgba(248,113,113,0.1);color:#f87171;border:1px solid rgba(248,113,113,0.2);}
+.flag-btn.ban:hover{background:rgba(248,113,113,0.2);}
+.admin-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:10px;color:var(--muted);}
+.admin-empty i{font-size:36px;color:rgba(91,127,255,0.25);}
+.admin-empty p{font-size:13px;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.stat-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--text);}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px;}
+.user-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;}
+.user-row-info{flex:1;min-width:0;}
+.user-row-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.user-row-email{font-size:11px;color:var(--muted);}
+.user-row-badge{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(91,127,255,0.1);color:var(--accent);font-weight:600;}
+
+.adm-panel{width:780px;max-width:96vw;height:75vh;display:flex;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.09);box-shadow:0 24px 64px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,0.04);background:var(--bg2);}
+.adm-sidebar{width:188px;flex-shrink:0;background:#0b0d12;border-right:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;padding:0;}
+.adm-brand{display:flex;align-items:center;gap:8px;padding:18px 14px 14px;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:var(--text);border-bottom:1px solid rgba(255,255,255,0.06);}
+.adm-brand i{font-size:16px;color:#f59e0b;}
+.adm-nav{flex:1;padding:8px 6px;display:flex;flex-direction:column;gap:1px;overflow-y:auto;}
+.adm-nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-size:12.5px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;text-align:left;position:relative;}
+.adm-nav-item:hover{background:rgba(255,255,255,.04);color:var(--text);}
+.adm-nav-item.active{background:rgba(91,127,255,.1);color:var(--accent);}
+.adm-nav-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2px;background:var(--accent);border-radius:99px;}
+.adm-nav-item i{font-size:14px;flex-shrink:0;}
+.adm-badge{margin-left:auto;background:rgba(248,113,113,.18);color:#f87171;border-radius:99px;padding:1px 6px;font-size:10px;font-weight:700;}
+.adm-sidebar-foot{padding:12px 14px;border-top:1px solid rgba(255,255,255,0.06);}
+.adm-owner-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#f59e0b;font-size:10.5px;font-weight:700;}
+.owner-badge{display:inline-flex;align-items:center;padding:3px 12px;border-radius:99px;font-size:11px;font-weight:700;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;letter-spacing:.5px;}
+.adm-main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.adm-topbar{height:48px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex-shrink:0;background:rgba(255,255,255,0.015);}
+.adm-topbar-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.adm-close{width:28px;height:28px;border-radius:7px;background:transparent;border:1px solid rgba(255,255,255,0.08);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s;}
+.adm-close:hover{background:rgba(248,113,113,.1);color:#f87171;border-color:rgba(248,113,113,.25);}
+.adm-content{flex:1;overflow-y:auto;padding:18px;}
+.adm-content::-webkit-scrollbar{width:3px;}
+.adm-content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.07);border-radius:99px;}
+.adm-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.adm-kpi{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px;position:relative;overflow:hidden;transition:border-color .15s;}
+.adm-kpi:hover{border-color:rgba(255,255,255,0.12);}
+.adm-kpi::before{content:'';position:absolute;inset:0;background:var(--kpi-bg,transparent);pointer-events:none;}
+.adm-kpi-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--kpi-clr,var(--text));position:relative;}
+.adm-kpi-lbl{font-size:11px;color:var(--muted);margin-top:2px;position:relative;}
+.adm-kpi-ico{position:absolute;right:12px;top:12px;font-size:18px;opacity:.15;}
+.adm-section-title{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:8px;margin-top:16px;}
+.adm-table{width:100%;border-collapse:collapse;}
+.adm-table th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.adm-table td{padding:9px 10px;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle;}
+.adm-table tr:hover td{background:rgba(255,255,255,.015);}
+.adm-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:600;}
+.adm-chip.owner{background:rgba(245,158,11,.12);color:#f59e0b;border:1px solid rgba(245,158,11,.25);}
+.adm-chip.user{background:rgba(91,127,255,.08);color:var(--accent);border:1px solid rgba(91,127,255,.18);}
+.adm-chip.blocked{background:rgba(248,113,113,.08);color:#f87171;border:1px solid rgba(248,113,113,.18);}
+.adm-chip.active{background:rgba(52,211,153,.08);color:#34d399;border:1px solid rgba(52,211,153,.18);}
+.adm-action-btn{padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--muted);transition:all .15s;}
+.adm-action-btn:hover{border-color:var(--bh);color:var(--text);}
+.adm-action-btn.danger:hover{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.25);color:#f87171;}
+.adm-input{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;margin-bottom:8px;}
+.adm-input:focus{border-color:rgba(91,127,255,.4);}
+.adm-input::placeholder{color:var(--muted);}
+.adm-textarea{resize:vertical;min-height:72px;}
+.adm-btn{padding:9px 16px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;border:none;transition:all .2s;}
+.adm-btn.primary{background:var(--accent);color:#fff;box-shadow:0 2px 12px rgba(91,127,255,.3);}
+.adm-btn.primary:hover{background:#7090ff;}
+.adm-btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.08);color:var(--muted);}
+.adm-btn.ghost:hover{border-color:var(--bh);color:var(--text);}
+.adm-announce-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.adm-announce-text{font-size:12.5px;line-height:1.6;flex:1;}
+.adm-announce-meta{font-size:11px;color:var(--muted);margin-top:4px;}
+.adm-log-item{padding:9px 12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:8px;margin-bottom:6px;cursor:pointer;transition:border-color .15s;}
+.adm-log-item:hover{border-color:rgba(255,255,255,0.12);}
+.adm-log-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.adm-log-name{font-size:12.5px;font-weight:600;}
+.adm-log-time{font-size:10.5px;color:var(--muted);}
+.adm-log-preview{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.adm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:10px;color:var(--muted);}
+.adm-empty i{font-size:36px;opacity:.15;}
+.adm-empty p{font-size:12.5px;}
+
+
+.chat-preview-split{flex:1;display:flex;flex-direction:row;overflow:hidden;min-height:0;}
+
+.preview-panel{width:0;flex-shrink:0;display:flex;flex-direction:column;background:var(--bg2);border-left:1px solid var(--border);transition:width .3s cubic-bezier(.4,0,.2,1);overflow:hidden;}
+.preview-panel.open{width:46%;}
+.preview-panel.fullscreen{position:fixed;inset:0;z-index:200;width:100%!important;border:none;}
+
+.preview-topbar{height:44px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 10px;flex-shrink:0;background:#0d0e13;}
+.preview-title{font-size:13px;font-weight:600;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:10px;}
+.preview-tabs{display:flex;gap:2px;background:var(--bg4);border-radius:8px;padding:3px;}
+.ptab{padding:5px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--muted);border:none;background:transparent;font-family:'DM Sans',sans-serif;}
+.ptab.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(91,127,255,.4);}
+.ptab:not(.active):hover{color:var(--text);}
+.preview-actions{display:flex;gap:6px;margin-left:10px;}
+.pact{width:30px;height:30px;border-radius:7px;background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s;}
+.pact:hover{background:var(--bg4);border-color:var(--bh);color:var(--text);}
+.pact.close-btn:hover{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3);color:#f87171;}
+
+.preview-body{flex:1;overflow:hidden;position:relative;}
+.preview-iframe{width:100%;height:100%;border:none;background:#fff;}
+.preview-code-wrap{width:100%;height:100%;overflow:auto;padding:16px;}
+.preview-code-wrap::-webkit-scrollbar{width:5px;}
+.preview-code-wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px;}
+.preview-code-wrap pre{margin:0;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;color:#e2e8f0;white-space:pre-wrap;word-break:break-all;}
+
+.preview-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:var(--muted);}
+.preview-empty i{font-size:36px;color:rgba(91,127,255,.3);}
+.preview-empty p{font-size:13px;text-align:center;max-width:200px;line-height:1.6;}
+
+.preview-toast{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(91,127,255,.9);color:#fff;padding:7px 16px;border-radius:99px;font-size:12px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap;backdrop-filter:blur(8px);}
+.preview-toast.show{opacity:1;}
+
+.open-preview-btn{display:none;align-items:center;gap:6px;padding:6px 13px;background:rgba(91,127,255,.1);border:1px solid rgba(91,127,255,.25);border-radius:8px;color:var(--accent);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;margin-top:8px;}
+.open-preview-btn.visible{display:flex;}
+.open-preview-btn:hover{background:rgba(91,127,255,.18);border-color:rgba(91,127,255,.4);}
+.stream-think-block{background:var(--bg3);border:1px solid rgba(167,139,250,0.18);border-radius:12px;overflow:hidden;margin:0 0 10px 0;transition:border-color .2s;}
+.stream-think-header{display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;user-select:none;transition:background .15s;}
+.stream-think-header:hover{background:rgba(255,255,255,0.03);}
+.sth-icon{width:22px;height:22px;border-radius:6px;background:rgba(167,139,250,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sth-icon i{font-size:12px;color:var(--accent2);}
+.sth-label{font-size:12px;font-weight:600;color:var(--soft);flex:1;}
+.stream-think-dots{display:flex;align-items:center;gap:3px;}
+.stream-think-dots span{width:3px;height:3px;border-radius:50%;background:var(--accent2);opacity:.5;animation:sDot 1.4s ease-in-out infinite;}
+.stream-think-dots span:nth-child(2){animation-delay:.2s;}
+.stream-think-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes sDot{0%,80%,100%{opacity:.2;transform:scale(.7);}40%{opacity:.9;transform:scale(1);}}
+.stream-think-arrow{font-size:14px;color:var(--muted);transition:transform .25s;flex-shrink:0;}
+.stream-think-body{overflow:hidden;padding:0 14px;font-size:11.5px;color:rgba(180,170,210,0.6);line-height:1.7;transition:max-height .3s ease,padding .2s;font-family:'JetBrains Mono',monospace;word-break:break-word;}
+.stream-text{line-height:1.72;font-size:14px;}
+.stream-cursor{display:inline-block;width:2px;height:14px;background:var(--accent);margin-left:1px;vertical-align:middle;animation:blink .75s step-end infinite;}
+@keyframes blink{50%{opacity:0;}}
+.stream-code-live{background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:4px;}
+.scl-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02);}
+.scl-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:sDot 1s ease-in-out infinite;}
+.scl-lang{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);font-family:'JetBrains Mono',monospace;padding:1px 7px;background:rgba(91,127,255,0.1);border-radius:4px;}
+.scl-name{font-size:11.5px;color:var(--soft);font-family:'JetBrains Mono',monospace;flex:1;}
+.scl-lines{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.scl-body{padding:10px 14px;font-size:11px;font-family:'JetBrains Mono',monospace;color:rgba(180,200,240,0.55);white-space:pre;overflow:hidden;max-height:160px;line-height:1.55;}
+.think-header{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;color:rgba(167,139,250,0.9);font-size:12.5px;font-weight:500;user-select:none;transition:background .2s;}
+.think-header:hover{background:rgba(124,58,237,0.12);}
+.think-header i{font-size:14px;}
+.think-arrow{margin-left:auto;transition:transform .25s;}
+.think-body{max-height:0;overflow:hidden;padding:0 12px;font-size:12.5px;color:rgba(200,200,220,0.75);line-height:1.6;transition:max-height .35s ease,padding .2s;}
+.think-body.open{max-height:600px;padding:10px 12px 12px;}
+.think-header:has(+.think-body.open) .think-arrow{transform:rotate(180deg);}
+
+.preview-code-wrap{flex:1;overflow:auto;display:none;height:100%;}
+.preview-code-wrap pre{margin:0;padding:16px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#e2e8f0;white-space:pre-wrap;word-break:break-all;height:100%;}
+.preview-console-wrap{flex:1;display:none;flex-direction:column;overflow:hidden;background:#080a0d;height:100%;}
+.console-toolbar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.06);flex-shrink:0;}
+.console-count{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.console-clear-btn{background:transparent;border:1px solid rgba(255,255,255,0.08);border-radius:5px;color:var(--muted);font-size:11px;padding:2px 8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.console-clear-btn:hover{border-color:rgba(248,113,113,0.4);color:#f87171;}
+#consoleEntries{flex:1;overflow-y:auto;padding:4px 0;}
+#consoleEntries::-webkit-scrollbar{width:3px;}
+#consoleEntries::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:99px;}
+.console-entry{padding:4px 12px;border-bottom:1px solid rgba(255,255,255,0.03);font-family:'JetBrains Mono',monospace;font-size:11.5px;display:flex;align-items:flex-start;gap:8px;line-height:1.5;}
+.console-entry.log{color:#9ca3af;}
+.console-entry.info{color:#60a5fa;}
+.console-entry.warn{color:#f59e0b;background:rgba(245,158,11,0.04);}
+.console-entry.error{color:#f87171;background:rgba(248,113,113,0.05);}
+.c-badge{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:700;flex-shrink:0;margin-top:2px;text-transform:uppercase;}
+.console-entry.log .c-badge{background:rgba(156,163,175,0.15);color:#9ca3af;}
+.console-entry.info .c-badge{background:rgba(96,165,250,0.15);color:#60a5fa;}
+.console-entry.warn .c-badge{background:rgba(245,158,11,0.15);color:#f59e0b;}
+.console-entry.error .c-badge{background:rgba(248,113,113,0.15);color:#f87171;}
+.c-msg{flex:1;word-break:break-word;}
+.console-empty{padding:24px;text-align:center;color:var(--muted);font-size:12px;font-family:'JetBrains Mono',monospace;}
+.tb-btn.active{background:rgba(91,127,255,0.15);color:var(--accent);border-color:rgba(91,127,255,0.3);}
+.preview-panel .preview-code-wrap{display:none;}
+.preview-panel.open{width:48%;}
+.preview-panel.fullscreen{position:fixed;inset:0;z-index:200;width:100%!important;border:none;}
+.preview-urlbar{flex:1;height:26px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:6px;display:flex;align-items:center;padding:0 8px;gap:5px;min-width:0;}
+.preview-urlbar i{font-size:11px;color:rgba(52,211,153,0.8);flex-shrink:0;}
+.preview-urlbar span{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.preview-device-grp{display:flex;gap:1px;background:rgba(255,255,255,0.04);border-radius:6px;padding:2px;}
+.preview-dev-btn{width:24px;height:22px;border-radius:4px;background:transparent;border:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .15s;}
+.preview-dev-btn.active,.preview-dev-btn:hover{background:rgba(91,127,255,0.2);color:var(--accent);}
+.preview-body{flex:1;overflow:hidden;position:relative;background:#0a0b0f;display:flex;align-items:flex-start;justify-content:center;}
+.preview-viewport{width:100%;height:100%;transition:width .25s ease;}
+.preview-viewport.tablet{width:768px;}
+.preview-viewport.mobile{width:390px;}
+.preview-tabs{display:flex;gap:1px;background:rgba(255,255,255,0.05);border-radius:7px;padding:2px;}
+.ptab{padding:4px 11px;border-radius:5px;font-size:11.5px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--muted);border:none;background:transparent;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;}
+.ptab.active{background:rgba(91,127,255,0.2);color:var(--accent);}
+.ptab:not(.active):hover{color:var(--text);}
+.preview-actions{display:flex;gap:3px;}
+.pact{width:27px;height:27px;border-radius:6px;background:transparent;border:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s;}
+.pact:hover{background:rgba(255,255,255,0.06);color:var(--text);}
+.pact.close-btn:hover{color:#f87171;}
+.gen-img-wrap{margin:10px 0;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg3);}
+.gen-img-wrap img{max-width:100%;display:block;cursor:pointer;transition:opacity .2s;}
+.gen-img-wrap img:hover{opacity:.88;}
+.gen-img-meta{font-size:11px;color:var(--muted);padding:6px 10px;display:flex;align-items:center;gap:5px;}
+.gen-img-loading{display:flex;align-items:center;gap:10px;padding:14px 16px;font-size:12.5px;color:var(--muted);}
+.gen-img-loading i{font-size:20px;color:var(--accent);animation:spin 1.2s linear infinite;}
+
+.file-chip{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:8px 0;background:var(--bg3);transition:border-color .15s;}
+.file-chip:hover{border-color:rgba(91,127,255,.4);}
+.file-chip-hd{display:flex;align-items:center;gap:9px;padding:9px 13px;cursor:pointer;}
+.file-chip-ico{width:30px;height:30px;border-radius:7px;background:rgba(91,127,255,.12);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:14px;flex-shrink:0;}
+.file-chip-name{font-size:13px;font-weight:600;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.file-chip-lang{font-size:10.5px;color:var(--muted);background:var(--bg4);padding:2px 7px;border-radius:99px;flex-shrink:0;}
+.file-chip-acts{display:flex;gap:4px;flex-shrink:0;}
+.file-chip-btn{display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.file-chip-btn:hover{background:rgba(91,127,255,.1);border-color:var(--accent);color:var(--accent);}
+.file-chip-btn.preview-btn{color:var(--accent2);border-color:rgba(167,139,250,.3);}
+.file-chip-btn.dl-icon-btn{padding:4px 7px;}
+.file-chip-body{border-top:1px solid var(--border);display:none;}
+.file-chip-body.open{display:block;}
+.file-chip-body pre{margin:0;border-radius:0;border:none;}
+.project-zip-bar{margin:2px 0 10px;}
+.project-zip-bar .zip-btn{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;border:1px solid rgba(91,127,255,.35);background:rgba(91,127,255,.08);color:var(--accent);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;width:100%;justify-content:center;}
+.project-zip-bar .zip-btn:hover{background:rgba(91,127,255,.16);}
+.gen-img-card{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:8px 0;background:var(--bg3);}
+.gen-img-spinner{display:flex;align-items:center;gap:10px;padding:18px 16px;font-size:13px;color:var(--muted);}
+.gen-img-spinner i{font-size:20px;color:var(--accent);animation:spin 1.2s linear infinite;}
+.gen-img-card img{display:block;max-width:100%;cursor:pointer;}
+.gen-img-card-foot{display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);}
+.gen-img-card-foot i{color:var(--accent);}
+.gi-retry{margin-left:auto;cursor:pointer;color:var(--accent2);font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px;}
+.gi-retry:hover{text-decoration:underline;}
+.chat-preview-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.chat-preview-overlay.open{opacity:1;pointer-events:all;}
+.chat-preview-pane{width:min(680px,96vw);height:min(82vh,900px);background:var(--bg2);border:1px solid var(--border);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.55);}
+.chat-preview-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg3);}
+.chat-preview-title{font-size:14px;font-weight:700;color:var(--text);flex:1;}
+.chat-preview-close{width:30px;height:30px;border-radius:7px;background:transparent;border:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s;}
+.chat-preview-close:hover{background:rgba(248,113,113,.12);color:#f87171;}
+.chat-preview-msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;}
+.chat-preview-msgs::-webkit-scrollbar{width:5px;}
+.chat-preview-msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px;}
+.cp-msg-row{display:flex;flex-direction:column;gap:4px;}
+.cp-msg-row.user{align-items:flex-end;}
+.cp-msg-sender{font-size:11px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:4px;}
+.cp-msg-bubble{max-width:82%;word-break:break-word;font-size:13.5px;line-height:1.7;padding:10px 14px;border-radius:14px;}
+.cp-msg-row.user .cp-msg-bubble{background:var(--accent);color:#fff;border-radius:14px 14px 3px 14px;}
+.cp-msg-row.ai .cp-msg-bubble{background:var(--bg3);border:1px solid var(--border);border-radius:14px 14px 14px 3px;}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="sb-head">
+    <a href="index.html" class="sb-logo">Anom</a>
+    <button class="btn-nc" title="New chat" onclick="newChat()"><i class="ri-add-line"></i></button>
+  </div>
+  <div class="sb-search">
+    <div class="sb-sw">
+      <i class="ri-search-line"></i>
+      <input type="text" placeholder="Search conversations…" id="searchInput" oninput="filterConvs()">
+    </div>
+  </div>
+  <div class="sb-label">Conversations</div>
+  <div class="convs" id="convList"></div>
+  <div class="sb-user" onclick="openUserSettings()">
+    <div class="uav" id="uav">A</div>
+    <div class="uinfo">
+      <div class="uname" id="uname">User</div>
+      <div class="uemail" id="uemail">Anom AI Member</div>
+    </div>
+    <i class="ri-settings-3-line usett"></i>
+  </div>
+</aside>
+<main class="main">
+  <div class="topbar">
+    <div class="tb-title" id="tbTitle">New Chat</div>
+    <div class="tb-right">
+      <button class="btn-admin-tb" id="adminBtn" title="Admin Panel" onclick="openAdmin()" style="display:none;"><i class="ri-shield-star-line"></i> Admin Panel</button>
+      <button class="btn-tpl" onclick="openTpl()"><i class="ri-layout-grid-fill"></i> Templates</button>
+      <button class="tb-btn" id="workspaceBtn" title="Toggle Workspace" onclick="toggleWorkspace()"><i class="ri-layout-right-2-line"></i></button>
+      <button class="tb-btn" title="Clear chat" onclick="clearChat()"><i class="ri-delete-bin-6-line"></i></button>
+      <button class="tb-btn" title="Export chat" onclick="exportChat()"><i class="ri-download-2-line"></i></button>
+    </div>
+  </div>
+  <div class="chat-preview-split">
+    <div style="flex:1;min-width:0;display:grid;grid-template-rows:1fr auto;overflow:hidden;">
+      <div class="msgs-wrap" id="msgsWrap">
+        <div class="welcome" id="welcome">
+          <div class="w-anom-logo">Anom</div>
+          <div class="w-title" id="wTitle">Hey! I'm Anom AI</div>
+          <div class="w-sub">Ask me anything — code, images, explanations, or creative work. Anom is here to help.</div>
+          <div class="w-chips">
+            <div class="chip" onclick="useSug(this)"><i class="ri-sword-fill"></i> Create a Minecraft plugin</div>
+            <div class="chip" onclick="useSug(this)"><i class="ri-discord-fill"></i> Build a Discord bot in Java</div>
+            <div class="chip" onclick="useSug(this)"><svg width="16" height="16" viewBox="0 0 256 255" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle;margin-right:4px;flex-shrink:0;"><path d="M126.9 0C62.2 0 66.1 27.3 66.1 27.3l.1 28.3h61.9v8.5H41.8S0 59.3 0 124.6s36.8 63 36.8 63h22v-30.3s-1.2-36.8 36.2-36.8h62.4s35-.6 35-33.8V35.4S197.4 0 126.9 0z" fill="#3572a5"/><path d="M129.1 254.6c64.7 0 60.8-27.3 60.8-27.3l-.1-28.3h-61.9v-8.5h86.3s41.8 4.8 41.8-60.5-36.8-63-36.8-63h-22v30.3s1.2 36.8-36.2 36.8H98.6s-35 .6-35 33.8v56.3s-5.3 36.4 65.5 36.4z" fill="#ffd43b"/></svg> Write a Python script</div>
+            <div class="chip" onclick="useSug(this)"><i class="ri-html5-fill"></i> Create a responsive webpage</div>
+            <div class="chip" onclick="useSug(this)"><i class="ri-bug-fill"></i> Review and fix my code</div>
+            <div class="chip" onclick="useSug(this)"><i class="ri-cup-fill"></i> Explain this Java code</div>
+            <div class="chip" onclick="useSug(this)"><i class="ri-image-ai-line"></i> Generate an image of a futuristic city</div>
+          </div>
+        </div>
+        <div class="msgs-inner" id="msgsInner" style="display:none;"></div>
+      </div>
+      <div class="inp-area">
+        <div class="inp-wrap">
+          <div class="file-prevs" id="filePrevs"></div>
+          <div class="inp-box">
+            <textarea id="chatTA" rows="1" placeholder="Message Anom…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+            <div class="inp-bot">
+              <div class="inp-l">
+                <button class="iib" title="Attach file" onclick="document.getElementById('fi').click()"><i class="ri-attachment-2"></i></button>
+                <button class="iib" title="Project templates" onclick="openTpl()"><i class="ri-layout-grid-fill"></i></button>
+                <button class="iib" title="Clear" onclick="clearInput()"><i class="ri-eraser-line"></i></button>
+                <input type="file" id="fi" style="display:none;" multiple accept="*/*" onchange="handleFiles(this)">
+              </div>
+              <div class="inp-r">
+                <button class="send-btn" id="sendBtn" onclick="sendMsg()"><i class="ri-arrow-up-line"></i></button>
+              </div>
+            </div>
+          </div>
+          <div class="inp-hint"><i class="ri-information-line"></i> Anom can make mistakes — always verify important code before use.</div>
+        </div>
+      </div>
+    </div>
+    <div class="preview-panel" id="previewPanel">
+      <div class="preview-topbar">
+        <div class="preview-tabs">
+          <button class="ptab active" id="tabPreview" onclick="switchPreviewTab('preview')"><i class="ri-eye-line"></i> Preview</button>
+          <button class="ptab" id="tabCode" onclick="switchPreviewTab('code')"><i class="ri-code-s-slash-line"></i> Code</button>
+          <button class="ptab" id="tabConsole" onclick="switchPreviewTab('console')"><i class="ri-terminal-line"></i> Console</button>
+        </div>
+        <div class="preview-urlbar">
+          <i class="ri-checkbox-circle-fill"></i>
+          <span id="previewTitle">anom-preview</span>
+        </div>
+        <div class="preview-device-grp">
+          <button class="preview-dev-btn active" id="devDesktop" title="Desktop" onclick="setPreviewDevice('desktop',this)"><i class="ri-computer-line"></i></button>
+          <button class="preview-dev-btn" id="devTablet" title="Tablet" onclick="setPreviewDevice('tablet',this)"><i class="ri-tablet-line"></i></button>
+          <button class="preview-dev-btn" id="devMobile" title="Mobile" onclick="setPreviewDevice('mobile',this)"><i class="ri-smartphone-line"></i></button>
+        </div>
+        <div class="preview-actions">
+          <button class="pact" title="Refresh" onclick="refreshPreview()"><i class="ri-refresh-line"></i></button>
+          <button class="pact" title="Copy code" onclick="copyPreviewCode()"><i class="ri-clipboard-line"></i></button>
+          <button class="pact" title="Open in new tab" onclick="openPreviewTab()"><i class="ri-external-link-line"></i></button>
+          <button class="pact" title="Fullscreen" onclick="togglePreviewFullscreen()"><i class="ri-fullscreen-line" id="fsIcon"></i></button>
+          <button class="pact close-btn" title="Close preview" onclick="closePreview()"><i class="ri-close-line"></i></button>
+        </div>
+      </div>
+      <div class="preview-body" id="previewBody">
+        <div class="preview-viewport" id="previewViewport">
+          <iframe class="preview-iframe" id="previewIframe" sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe>
+        </div>
+        <div class="preview-code-wrap" id="previewCodeWrap" style="display:none;"><pre id="previewCodePre"></pre></div>
+        <div class="preview-console-wrap" id="previewConsoleWrap" style="display:none;">
+          <div class="console-toolbar"><span class="console-count" id="consoleCount">0 entries</span><button class="console-clear-btn" onclick="clearConsole()"><i class="ri-delete-bin-line"></i> Clear</button></div>
+          <div id="consoleEntries"></div>
+        </div>
+        <div class="preview-toast" id="previewToast"></div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+<div class="ctx-menu" id="ctxMenu">
+  <div class="ctx-i" onclick="renameConv()"><i class="ri-edit-line"></i> Rename</div>
+  <div class="ctx-div"></div>
+  <div class="ctx-i danger" onclick="deleteConv()"><i class="ri-delete-bin-line"></i> Delete</div>
+</div>
+<div class="modal-ov" id="adminMo" onclick="closeOv(event,'adminMo')">
+  <div class="adm-panel">
+    <div class="adm-sidebar">
+      <div class="adm-brand"><i class="ri-shield-star-line"></i><span>Anom Admin</span></div>
+      <nav class="adm-nav">
+        <button class="adm-nav-item active" id="atab-overview" onclick="switchAdminTab('overview')"><i class="ri-dashboard-line"></i><span>Overview</span></button>
+        <button class="adm-nav-item" id="atab-users" onclick="switchAdminTab('users')"><i class="ri-group-line"></i><span>Users</span></button>
+        <button class="adm-nav-item" id="atab-logs" onclick="switchAdminTab('logs')"><i class="ri-chat-history-line"></i><span>Conversation Logs</span></button>
+        <button class="adm-nav-item" id="atab-flags" onclick="switchAdminTab('flags')"><i class="ri-flag-line"></i><span>Flagged</span><span class="adm-badge" id="flagCount">0</span></button>
+        <button class="adm-nav-item" id="atab-announce" onclick="switchAdminTab('announce')"><i class="ri-megaphone-line"></i><span>Announcements</span></button>
+      </nav>
+      <div class="adm-sidebar-foot">
+        <div class="owner-badge">OWNER</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">daxxse5@gmail.com</div>
+      </div>
+    </div>
+    <div class="adm-main">
+      <div class="adm-topbar">
+        <div class="adm-topbar-title" id="admTitle">Overview</div>
+        <button onclick="closeMo('adminMo')" class="adm-close"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="adm-content" id="adminContent"></div>
+    </div>
+  </div>
+</div>
+<div class="modal-ov" id="userMo" onclick="closeOv(event,'userMo')">
+  <div class="mbox" style="max-width:340px;">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:18px;">
+      <div id="userPhotoDisp" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;box-shadow:0 0 0 3px rgba(91,127,255,0.35);"></div>
+      <div id="userRoleBadge" class="owner-badge" style="display:none;">OWNER</div>
+      <div style="font-size:12px;color:var(--muted);">Double-click name to edit (max 10)</div>
+      <div id="userDispName" ondblclick="startEditName(this)" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;cursor:pointer;padding:4px 10px;border-radius:8px;transition:background .15s;" title="Double-click to edit">User</div>
+      <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;"><i class="ri-mail-line"></i><span id="userEmailDisp">—</span></div>
+    </div>
+    <div style="height:1px;background:var(--border);margin:0 0 12px;"></div>
+    <button class="mbtn-ghost" onclick="signOut()" style="color:#f87171;border-color:rgba(248,113,113,.25);"><i class="ri-logout-box-line"></i> Sign Out</button>
+    <button class="mbtn-ghost" onclick="closeMo('userMo')" style="margin-top:6px;"><i class="ri-close-line"></i> Close</button>
+  </div>
+</div>
+
+<div class="modal-ov" id="tplMo" onclick="closeOv(event,'tplMo')">
+  <div class="mbox tpl-box">
+    <div class="mtitle"><i class="ri-layout-grid-fill" style="color:var(--accent);margin-right:8px;"></i>Project Templates</div>
+    <div class="tpl-cats" id="tplCats">
+      <div class="tpl-cat" onclick="selCat(this,'minecraft')">
+        <i class="ri-sword-fill tpl-cat-ico" style="color:#5b7fff;"></i>
+        <div class="tpl-cat-name">Minecraft</div>
+        <div class="tpl-cat-sub">Plugins, Mods, Clients, Scripts</div>
+      </div>
+      <div class="tpl-cat" onclick="selCat(this,'discord')">
+        <i class="ri-discord-fill tpl-cat-ico" style="color:#7289da;"></i>
+        <div class="tpl-cat-name">Discord Bot</div>
+        <div class="tpl-cat-sub">Java JDA, Discord.js, Python</div>
+      </div>
+      <div class="tpl-cat" onclick="selCat(this,'web')">
+        <i class="ri-global-fill tpl-cat-ico" style="color:#34d399;"></i>
+        <div class="tpl-cat-name">Website</div>
+        <div class="tpl-cat-sub">HTML, JavaScript, Python</div>
+      </div>
+      <div class="tpl-cat" onclick="selCat(this,'script')">
+        <i class="ri-terminal-box-fill tpl-cat-ico" style="color:#f89820;"></i>
+        <div class="tpl-cat-name">Script / Tool</div>
+        <div class="tpl-cat-sub">Automation, CLI, Utilities</div>
+      </div>
+    </div>
+    <div class="tpl-subs" id="tplSubs" style="display:none;">
+      <div class="tpl-sub-lbl" id="tplSubLbl">Options</div>
+      <div class="tpl-sub-grid" id="tplSubGrid"></div>
+    </div>
+    <div class="tpl-acts">
+      <button class="tpl-cancel" onclick="closeTpl()">Cancel</button>
+      <button class="tpl-apply" onclick="applyTpl()"><i class="ri-sparkling-2-fill"></i> Use Template</button>
+    </div>
+  </div>
+</div>
+<script>
+let nick = localStorage.getItem('anom_nick') || '';
+let currentUser = null;
+let convs = JSON.parse(localStorage.getItem('anom_convs') || '[]');
+let activeId = null;
+let files = [];
+let modelId = 'anombeta';
+const IMAGE_TYPES = ['image/jpeg','image/png','image/gif','image/webp'];
+let ctxId = null;
+let tplCat = null;
+let tplSub = null;
+const FREE_MODELS = [
+  { id: 'anombeta', name: 'Anom', icon: 'ri-sparkling-2-fill', color: '#a855f7', bg: 'rgba(168,85,247,0.15)', tag:'✨', badge:'BEST' }
+];
+const TPL = {
+  minecraft:{ label:'Minecraft Category', subs:['Plugin (Spigot/Paper)','Mod (Forge)','Mod (Fabric)','Client','Script (Skript)','Config Generator'] },
+  discord:  { label:'Bot Type',           subs:['Java (JDA)','JavaScript (discord.js)','Python (discord.py)','Slash Commands','Music Bot','Moderation Bot'] },
+  web:      { label:'Technology',         subs:['HTML/CSS Page','JavaScript App','Python (Flask)','Landing Page','Admin Dashboard','Portfolio'] },
+  script:   { label:'Language',           subs:['Python','JavaScript','Java','Lua (FiveM)','Lua (ROBLOX)','Bash','CLI Tool'] },
+};
+const CAT_NAME = { minecraft:'Minecraft project', discord:'Discord bot', web:'website', script:'script/tool' };
+const ADMIN_EMAIL = 'daxxse5@gmail.com';
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDto7MyTdtrsAcKvO-PGS4VqQXh2QH_yPs",
+  authDomain: "szymiai.firebaseapp.com",
+  projectId: "szymiai",
+  storageBucket: "szymiai.firebasestorage.app",
+  messagingSenderId: "835227656641",
+  appId: "1:835227656641:web:ea365baaa87965009b4f40",
+  measurementId: "G-DKWZS3J2Z9"
+};
+let fbAuth = null;
+try {
+  if (typeof firebase !== 'undefined'){
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    fbAuth = firebase.auth();
+  }
+} catch(e){ console.error('Firebase init failed:', e.message); }
+async function authHeaders(){
+  try {
+    const u = fbAuth && fbAuth.currentUser;
+    if (!u) return {};
+    const token = await u.getIdToken();
+    return { 'Authorization': 'Bearer ' + token };
+  } catch(e){ return {}; }
+}
+(function init(){
+  let stored = localStorage.getItem('anom_user');
+  if (!stored){
+    const sess = sessionStorage.getItem('anom_user');
+    if (sess){ localStorage.setItem('anom_user', sess); stored = sess; }
+  }
+  if (stored) sessionStorage.setItem('anom_user', stored);
+  const hasNick = localStorage.getItem('anom_nick');
+  if (!stored && !hasNick){
+    window.location.replace('index.html');
+    return;
+  }
+  if (stored){
+    try {
+      const u = JSON.parse(stored);
+      currentUser = u;
+      nick = u.name || (u.email ? u.email.split('@')[0] : 'User');
+      localStorage.setItem('anom_nick', nick);
+      applyNick(nick, u);
+      if (u.email === ADMIN_EMAIL){
+        const ab = document.getElementById('adminBtn');
+        if (ab) ab.style.display = '';
+      }
+    } catch(e){
+      localStorage.removeItem('anom_user');
+      nick = hasNick || '';
+      if (nick) applyNick(nick);
+    }
+  } else {
+    nick = hasNick;
+    applyNick(nick);
+  }
+  if (!convs.length) createConv('New Chat');
+  else { renderConvList(); loadConv(convs[0].id); }
+  renderModelSelector();
+})();
+function applyNick(n, user){
+  nick = n;
+  const uname = document.getElementById('uname');
+  const uemail = document.getElementById('uemail');
+  const uav = document.getElementById('uav');
+  if (uname) uname.textContent = n;
+  if (uemail && user) uemail.textContent = user.email || '';
+  const udn = document.getElementById('userDispName');
+  if (udn) udn.textContent = n;
+  if (uav){
+    if (user && user.photo){
+      uav.innerHTML = '';
+      uav.style.backgroundImage = 'url(' + user.photo + ')';
+      uav.style.backgroundSize = 'cover';
+      uav.style.backgroundPosition = 'center';
+    } else {
+      uav.textContent = n.charAt(0).toUpperCase();
+      uav.style.backgroundImage = '';
+    }
+  }
+  const wt = document.getElementById('wTitle');
+  if (wt) wt.textContent = 'Hey, ' + (n||'there') + '! How can I help?';
+}
+function getModelSvg(id, color){
+  const c = color || 'var(--accent)';
+  if (id === 'anombeta') return `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" fill="${c}" fill-opacity=".9"/></svg>`;
+  return `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="10" stroke="${c}" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="${c}"/></svg>`;
+}
+function renderModelSelector(){
+  const mdrop = document.getElementById('mdrop');
+  if (!mdrop) return;
+  const disabled = JSON.parse(localStorage.getItem('anom_disabled_models') || '[]');
+  const available = FREE_MODELS.filter(m => !disabled.includes(m.id));
+  const sel = available.find(m => m.id === modelId) || available[0] || FREE_MODELS[0];
+  if (sel && sel.id !== modelId) modelId = sel.id;
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#5b7fff';
+  const selIcon = document.getElementById('selMIcon');
+  if (selIcon) selIcon.innerHTML = getModelSvg(sel.id, accent);
+  const selName = document.getElementById('selMName');
+  if (selName) selName.textContent = sel.name;
+  mdrop.innerHTML = '<div class="mdrop-hd">Select Model</div>';
+  available.forEach(m => {
+    const isSel = m.id === modelId;
+    const el = document.createElement('div');
+    el.className = 'mopt' + (isSel ? ' sel' : '');
+    el.onclick = () => selModel(m);
+    el.innerHTML = `
+      <div class="mopt-svg-ico">${getModelSvg(m.id, accent)}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="mopt-name">${m.name}</div>
+      </div>
+      ${isSel ? '<i class="ri-check-line mopt-chk"></i>' : ''}
+    `;
+    mdrop.appendChild(el);
+  });
+}
+function openMo(id){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('open');
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('visible')));
+}
+function closeMo(id){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('visible');
+  setTimeout(() => el.classList.remove('open'), 260);
+}
+function openUserSettings(){
+  const stored = localStorage.getItem('anom_user');
+  const user = stored ? JSON.parse(stored) : null;
+  const isAdmin = user && user.email === ADMIN_EMAIL;
+  const emailDisp = document.getElementById('userEmailDisp');
+  if (emailDisp) emailDisp.textContent = user ? (user.email || 'No email') : 'Guest';
+  const photoDisp = document.getElementById('userPhotoDisp');
+  if (photoDisp){
+    if (user && user.photo){
+      photoDisp.style.cssText = 'width:72px;height:72px;border-radius:50%;flex-shrink:0;overflow:hidden;box-shadow:0 0 0 3px rgba(91,127,255,0.35);';
+      photoDisp.innerHTML = '<img src="' + user.photo + '" style="width:100%;height:100%;object-fit:cover;">';
+    } else {
+      photoDisp.style.cssText = 'width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;box-shadow:0 0 0 3px rgba(91,127,255,0.35);';
+      photoDisp.innerHTML = nick.charAt(0).toUpperCase();
+    }
+  }
+  const dispName = document.getElementById('userDispName');
+  if (dispName) dispName.textContent = nick;
+  const roleBadge = document.getElementById('userRoleBadge');
+  if (roleBadge) roleBadge.style.display = isAdmin ? '' : 'none';
+  openMo('userMo');
+}
+function startEditName(el){
+  const current = el.textContent;
+  el.setAttribute('contenteditable','true');
+  el.style.background = 'rgba(91,127,255,0.1)';
+  el.style.outline = '1px solid rgba(91,127,255,0.4)';
+  el.focus();
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(range);
+  el.onblur = () => finishEditName(el);
+  el.onkeydown = (e) => {
+    if (e.key === 'Enter'){ e.preventDefault(); el.blur(); }
+    if (e.key === 'Escape'){ el.textContent = current; el.blur(); }
+    if (el.textContent.length >= 10 && !['Backspace','Delete','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+  };
+}
+function finishEditName(el){
+  el.removeAttribute('contenteditable');
+  el.style.background = '';
+  el.style.outline = '';
+  el.onblur = null; el.onkeydown = null;
+  let v = el.textContent.trim().slice(0, 10);
+  if (!v){ v = nick || 'User'; el.textContent = v; return; }
+  el.textContent = v;
+  nick = v;
+  localStorage.setItem('anom_nick', v);
+  const stored = localStorage.getItem('anom_user');
+  const user = stored ? JSON.parse(stored) : null;
+  if (user){ user.name = v; localStorage.setItem('anom_user', JSON.stringify(user)); }
+  applyNick(v, user);
+}
+function saveUser(){
+  closeMo('userMo');
+}
+async function signOut(){
+  closeMo('userMo');
+  try { if (fbAuth) await fbAuth.signOut(); } catch(e){ console.error('Firebase signOut failed:', e.message); }
+  localStorage.removeItem('anom_user');
+  localStorage.removeItem('anom_nick');
+  sessionStorage.removeItem('anom_user');
+  window.location.replace('index.html');
+}
+function save(){
+  localStorage.setItem('anom_convs', JSON.stringify(convs));
+  const cu = JSON.parse(localStorage.getItem('anom_user') || 'null');
+  if (cu && cu.email && activeId) {
+    const c = convs.find(x => x.id === activeId);
+    if (c && c.messages && c.messages.length > 0) {
+      authHeaders().then(ah => fetch('/.netlify/functions/admin-db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...ah },
+        body: JSON.stringify({ type: 'conv', data: {
+          id: c.id, name: c.name || 'Unnamed', userEmail: cu.email, userName: cu.name || nick || 'User',
+          time: c.time || new Date().toLocaleString('pl-PL'), ts: Date.now(),
+          messages: (c.messages || []).slice(-20).map(m => ({
+            role: m.role, content: typeof m.content === 'string' ? m.content.slice(0, 500) : '[media]'
+          }))
+        }})
+      })).catch(() => {});
+    }
+  }
+}function createConv(name){
+  const id = 'c_' + Date.now();
+  const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  convs.unshift({ id, name, messages:[], time:t });
+  save(); renderConvList(); loadConv(id);
+}
+function loadConv(id){
+  activeId = id;
+  const c = convs.find(x=>x.id===id);
+  if (!c) return;
+  document.getElementById('tbTitle').textContent = c.name;
+  renderMsgs(c.messages);
+  document.querySelectorAll('.conv-item').forEach(el => el.classList.toggle('active', el.dataset.id===id));
+}
+function renderConvList(filter=''){
+  const list = document.getElementById('convList');
+  list.innerHTML = '';
+  convs.filter(c => c.name.toLowerCase().includes(filter.toLowerCase())).forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'conv-item' + (c.id===activeId ? ' active' : '');
+    el.dataset.id = c.id;
+    el.innerHTML = `<i class="ri-chat-3-line ci"></i><span class="cn">${esc(c.name)}</span><span class="ct">${c.time||''}</span>`;
+    el.onclick = () => loadConv(c.id);
+    el.oncontextmenu = e => { e.preventDefault(); showCtx(e, c.id); };
+    list.appendChild(el);
+  });
+}
+function filterConvs(){ renderConvList(document.getElementById('searchInput').value); }
+function newChat(){ createConv('New Chat'); }
+function clearChat(){
+  const c = convs.find(x=>x.id===activeId);
+  if (!c) return;
+  c.messages = []; save(); renderMsgs([]);
+}
+function renderMsgs(msgs){
+  const w = document.getElementById('welcome');
+  const mi = document.getElementById('msgsInner');
+  if (!msgs || !msgs.length){
+    w.style.display = ''; mi.style.display = 'none'; mi.innerHTML = '';
+    return;
+  }
+  w.style.display = 'none'; mi.style.display = '';
+  mi.innerHTML = '';
+  msgs.forEach(m => appendMsg(m, false));
+  scrollBot();
+}
+function appendMsg(m, anim=true){
+  const w = document.getElementById('welcome');
+  const mi = document.getElementById('msgsInner');
+  w.style.display = 'none'; mi.style.display = '';
+  const el = document.createElement('div');
+  el.className = `msg ${m.role}`;
+  if (!anim) el.style.animation = 'none';
+  const avHtml = m.role==='user'
+    ? `<div class="mav u-av">${(nick||'U').charAt(0).toUpperCase()}</div>`
+    : `<div class="mav ai-av"><img src="/logo.png" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<i class=\"ri-sparkling-2-fill\" style=\"font-size:15px;position:relative;\"></i>')"></div>`;
+  const sender = m.role==='user' ? (nick||'You') : 'Anom AI';
+  let attachHtml = '';
+  if (m.attachments && m.attachments.length){
+    attachHtml = '<div class="msg-attachments">';
+    for (const a of m.attachments){
+      const ico = getFileIcon(a.name);
+      const sz = fmtFileSize(a.size || 0);
+      const typeLabel = a.type === 'image' ? 'Image' : a.type === 'text' ? 'Text file' : 'Binary file';
+      if (a.type === 'image' && a.b64img){
+        attachHtml += `<div class="msg-file-chip"><img class="mfc-thumb" src="${esc(a.b64img)}" alt="${esc(a.name)}"><div class="mfc-body"><i class="${ico} mfc-icon"></i><div class="mfc-info"><div class="mfc-name">${esc(a.name)}</div><div class="mfc-meta">${sz}</div></div></div></div>`;
+      } else {
+        attachHtml += `<div class="msg-file-chip"><div class="mfc-body"><i class="${ico} mfc-icon"></i><div class="mfc-info"><div class="mfc-name">${esc(a.name)}</div><div class="mfc-meta">${typeLabel} · ${sz}</div></div></div></div>`;
+      }
+    }
+    attachHtml += '</div>';
+  }
+  const displayText = typeof m.content === 'string' ? m.content : (m.content?.find?.(b=>b.type==='text')?.text || '');
+  const content = displayText ? fmtContent(displayText) : '';
+  const rawB64 = btoa(unescape(encodeURIComponent(displayText)));
+  const acts = m.role==='ai'
+    ? `<div class="mactions"><button class="mact" title="Copy" onclick="copyMsg(this,'${rawB64}')"><i class="ri-clipboard-line"></i></button><button class="mact" title="Regenerate" onclick="regen()"><i class="ri-refresh-line"></i></button></div>`
+    : `<div class="mactions"><button class="mact" title="Copy" onclick="copyMsg(this,'${rawB64}')"><i class="ri-clipboard-line"></i></button></div>`;
+  el.innerHTML = `${avHtml}<div class="mbubble"><div class="msender">${esc(sender)}</div>${attachHtml}${content ? `<div class="mcontent">${content}</div>` : ''}${acts}</div>`;
+  mi.appendChild(el);
+}
+function fmtContent(t){
+  if (!t) return '';
+  const placeholders = [];
+  const stash = html => { const k = '\u0000P' + placeholders.length + '\u0000'; placeholders.push(html); return k; };
+
+  // 1) <think> blocks — stash as-is (already safely escaped internally)
+  t = t.replace(/<think>([\s\S]*?)<\/think>/g, (_, thinking) => {
+    const bid = 'think_' + Math.random().toString(36).slice(2,8);
+    const escaped = escHtml(thinking.trim());
+    return stash(`<div class="think-block" id="${bid}"><div class="think-header" onclick="document.getElementById('${bid}').classList.toggle('open')"><i class="ri-brain-line"></i><span>Myślenie…</span><i class="ri-arrow-down-s-line think-arrow"></i></div><div class="think-body">${escaped.replace(/\n/g,'<br>')}</div></div>`);
+  });
+
+  // 2) Code fences — handles closed AND unclosed (truncated) fences so raw
+  //    ```lang markers or raw HTML/JS can NEVER leak into the page unescaped.
+  const projId = 'proj_' + Math.random().toString(36).slice(2,9);
+  const projFiles = [];
+  const usedNames = new Set();
+  const extMap = {javascript:'js',js:'js',jsx:'jsx',tsx:'tsx',html:'html',htm:'html',css:'css',python:'py',py:'py',java:'java',typescript:'ts',ts:'ts',cpp:'cpp',c:'c',lua:'lua',php:'php',go:'go',rust:'rs',rs:'rs',kotlin:'kt',kt:'kt',swift:'swift',bash:'sh',shell:'sh',sh:'sh',json:'json',xml:'xml',yaml:'yml',yml:'yml',sql:'sql',cs:'cs',ruby:'rb',rb:'rb'};
+  const iconMap = {py:'ri-python-line',js:'ri-javascript-line',jsx:'ri-javascript-line',ts:'ri-code-s-slash-line',tsx:'ri-code-s-slash-line',html:'ri-html5-line',css:'ri-css3-line',java:'ri-cup-line',sh:'ri-terminal-line',json:'ri-braces-line',sql:'ri-database-line',kt:'ri-android-line',lua:'ri-code-line'};
+  const fenceRe = /```([A-Za-z0-9_+-]*)[ \t]*\r?\n?([\s\S]*?)(?:\r?\n?```|$)/g;
+  let out = '';
+  let lastIndex = 0;
+  let m;
+  while ((m = fenceRe.exec(t)) !== null) {
+    const code = (m[2] || '').replace(/\s+$/,'');
+    if (!code.trim()) { continue; } // stray/backtick noise — leave for normal escaping below
+    out += t.slice(lastIndex, m.index);
+    lastIndex = fenceRe.lastIndex;
+
+    const l = (m[1] || '').toLowerCase();
+    const trimmed = code;
+    const b64 = btoa(unescape(encodeURIComponent(trimmed)));
+    const isWeb = ['html','css','javascript','js','jsx','tsx','vue','svelte'].includes(l);
+
+    // Look for an explicit "path/filename.ext" label on the line just above the fence
+    let fname = null;
+    const priorLines = out.replace(/\s+$/,'').split('\n');
+    const cand = (priorLines[priorLines.length - 1] || '').trim().replace(/^[-*#>\s`]+|[:`*_]+$/g,'').trim();
+    if (/^[\w./-]{2,80}\.[A-Za-z0-9]{1,10}$/.test(cand) && !/\s/.test(cand)) fname = cand;
+
+    if (!fname) {
+      const ext = extMap[l] || (l || 'txt');
+      let base = 'code.' + ext;
+      let n = 2;
+      while (usedNames.has(base)) { base = 'code' + n + '.' + ext; n++; }
+      fname = base;
+    }
+    usedNames.add(fname);
+    projFiles.push({ name: fname, code: trimmed });
+
+    const langLabel = l || 'code';
+    const ico = iconMap[extMap[l] || l] || 'ri-file-code-line';
+    const previewBtn = isWeb ? `<button class="file-chip-btn preview-btn" onclick="event.stopPropagation();openPreviewFromCode(this,'${b64}','${l}')"><i class="ri-eye-line"></i> Podgląd</button>` : '';
+    const chipHtml = `<div class="file-chip" data-b64="${b64}" data-lang="${l}"><div class="file-chip-hd" onclick="openCodeWorkspace('${b64}','${esc(fname)}','${l}')"><div class="file-chip-ico"><i class="${ico}"></i></div><span class="file-chip-name">${esc(fname)}</span><span class="file-chip-lang">${esc(langLabel)}</span><div class="file-chip-acts">${previewBtn}<button class="file-chip-btn dl-icon-btn" title="Pobierz plik" onclick="event.stopPropagation();downloadCode('${b64}','${esc(fname)}')"><i class="ri-download-2-line"></i></button></div></div></div>`;
+    out += stash(chipHtml);
+  }
+  out += t.slice(lastIndex);
+  t = out;
+
+  // 3) Generated images — stash as-is
+  t = t.replace(/GENERATED_IMG:(https?:\/\/[^\s\n<"]+)/g, (_, url) => {
+    const safe = url.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+    const uid = 'gi' + Math.random().toString(36).slice(2,8);
+    return stash('<div class="gen-img-card" id="card_'+uid+'"><div class="gen-img-spinner" id="spin_'+uid+'"><i class="ri-loader-4-line"></i><span>Generowanie obrazu… może potrwać 15–30 s</span></div><img id="'+uid+'" src="'+safe+'" style="display:none;max-width:100%;cursor:pointer;" onclick="window.open(\''+safe+'\',\'_blank\')" onload="(function(i,s){i.style.display=\'block\';s.style.display=\'none\';})(document.getElementById(\''+uid+'\'),document.getElementById(\'spin_'+uid+'\'))" onerror="anomImgRetry(\''+uid+'\',\''+encodeURIComponent(url)+'\',3)"><div class="gen-img-card-foot"><i class="ri-sparkling-2-fill"></i> Wygenerowane przez Anom · Kliknij, by powiększyć<span class="gi-retry" onclick="anomImgRetry(\''+uid+'\',\''+encodeURIComponent(url)+'\',3)"><i class="ri-refresh-line"></i> Ponów</span></div></div>');
+  });
+
+  // 4) Everything that is NOT one of the blocks above is now escaped —
+  //    raw HTML/JS from the model can never execute inside the chat bubble.
+  t = escHtml(t);
+
+  // 5) Inline markdown on the already-escaped text
+  t = t.replace(/`([^`\n]+)`/g, (_, c) => `<code>${c}</code>`);
+  t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+  const lines = t.split('\n');
+  let html = '';
+  lines.forEach(line => {
+    const trimmed = line.trim();
+    if (/^\u0000P\d+\u0000$/.test(trimmed)) html += trimmed;
+    else if (trimmed === '') html += '<br>';
+    else html += '<p>' + line + '</p>';
+  });
+
+  // 6) Multi-file response → offer a single ZIP download for the whole project
+  if (projFiles.length > 1) {
+    window._anomProjects = window._anomProjects || {};
+    window._anomProjects[projId] = projFiles;
+    const zipBar = `<div class="project-zip-bar"><button class="zip-btn" onclick="downloadProjectZip('${projId}')"><i class="ri-file-zip-2-line"></i> Pobierz cały projekt (.zip) — ${projFiles.length} plików</button></div>`;
+    html = zipBar + html;
+  }
+
+  // 7) Restore stashed blocks
+  html = html.replace(/\u0000P(\d+)\u0000/g, (_, i) => placeholders[+i]);
+  return html;
+}
+async function downloadProjectZip(projId){
+  try {
+    const files = (window._anomProjects && window._anomProjects[projId]) || [];
+    if (!files.length) return;
+    const JSZip = await loadJSZip();
+    const zip = new JSZip();
+    files.forEach(f => zip.file(f.name, f.code));
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'anom-project.zip';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+  } catch(e) { alert('Nie udało się pobrać projektu ZIP: ' + e.message); }
+}
+function openCodeWorkspace(b64, filename, lang){
+  try {
+    const code = decodeURIComponent(escape(atob(b64)));
+    previewCode = code;
+    const panel = document.getElementById('previewPanel');
+    panel.classList.add('open');
+    const titleEl = document.getElementById('previewTitle');
+    if (titleEl) titleEl.textContent = filename || 'Workspace';
+    const wb = document.getElementById('workspaceBtn');
+    if (wb) wb.classList.add('active');
+    switchPreviewTab('code');
+    showPreviewToast('Otworzono ' + (filename || 'plik'));
+  } catch(e) { alert('Nie udało się otworzyć pliku: ' + e.message); }
+}
+function scrollBot(){ const w = document.getElementById('msgsWrap'); requestAnimationFrame(()=>{ w.scrollTop = w.scrollHeight; }); }
+function showTyping(label){
+  const mi = document.getElementById('msgsInner');
+  document.getElementById('welcome').style.display = 'none';
+  mi.style.display = '';
+  const el = document.createElement('div');
+  el.id = 'typin'; el.className = 'msg ai';
+  el.innerHTML = `<div class="mav ai-av"><img src="/logo.png" onerror="this.style.display='none'"></div><div class="mbubble"><div class="msender" id="typingSender">${label||'Anom AI'}</div><div class="mcontent" style="background:rgba(255,255,255,.028);border:1px solid var(--border);border-radius:4px 14px 14px 14px;"><div class="typing"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div><span class="typing-lbl" id="typingLbl"></span></div></div></div>`;
+  mi.appendChild(el); scrollBot();
+}
+function setTypingLabel(text){ const el = document.getElementById('typingLbl'); if (el) el.innerHTML = text || ''; }
+function rmTyping(){ const el = document.getElementById('typin'); if (el) el.remove(); }
+const BINARY_EXTS = new Set(['exe','dll','so','bin','dat','db','sqlite','ico','ttf','otf','woff','woff2','eot','mp3','mp4','wav','ogg','avi','mkv','mov','apk','dmg','iso','img','pyc','o','obj','lib','a','out']);
+const ARCHIVE_EXTS = new Set(['zip','jar','war','ear','apk','aar']);
+const TEXT_EXTS = new Set(['txt','md','js','ts','jsx','tsx','java','py','html','htm','css','scss','sass','json','xml','yml','yaml','toml','ini','cfg','sh','bash','zsh','fish','sql','graphql','prisma','env','gitignore','dockerfile','makefile','gradle','kt','swift','go','rs','cpp','c','h','cs','rb','php','lua','r','m','scala','clj','ex','exs','vue','svelte','astro','log','csv','tsv','properties','gradle','kts','pom','config','conf','lock','mod','sum']);
+function isTextExt(name){
+  const ext = name.split('.').pop().toLowerCase();
+  if (TEXT_EXTS.has(ext)) return true;
+  if (BINARY_EXTS.has(ext)) return false;
+  if (ARCHIVE_EXTS.has(ext)) return false;
+  return false;
+}
+function readAsText(file){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('read error'));
+    r.readAsText(file);
+  });
+}
+function readAsArrayBuffer(file){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('read error'));
+    r.readAsArrayBuffer(file);
+  });
+}
+function readAsBase64(file){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result.split(',')[1]);
+    r.onerror = () => reject(new Error('read error'));
+    r.readAsDataURL(file);
+  });
+}
+async function loadJSZip(){
+  if (window.JSZip) return window.JSZip;
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    s.onload = () => resolve(window.JSZip);
+    s.onerror = () => reject(new Error('JSZip load failed'));
+    document.head.appendChild(s);
+  });
+}
+async function extractArchive(file, chipEl){
+  setProgress(chipEl, 10, 'Loading extractor…');
+  try {
+    const JSZip = await loadJSZip();
+    setProgress(chipEl, 25, 'Extracting…');
+    const buf = await readAsArrayBuffer(file);
+    const zip = await JSZip.loadAsync(buf);
+    setProgress(chipEl, 50, 'Reading files…');
+    const entries = [];
+    zip.forEach((path, entry) => { if (!entry.dir) entries.push({ path, entry }); });
+    const MAX_FILES = 60;
+    const MAX_CHARS = 80000;
+    let totalChars = 0;
+    const fileContents = [];
+    let skipped = 0;
+    const sorted = entries
+      .filter(({path}) => isTextExt(path))
+      .sort((a, b) => a.path.localeCompare(b.path))
+      .slice(0, MAX_FILES);
+    const binaries = entries.filter(({path}) => !isTextExt(path));
+    for (let i = 0; i < sorted.length; i++){
+      const {path, entry} = sorted[i];
+      setProgress(chipEl, 50 + Math.round((i/sorted.length)*45), `Reading ${path.split('/').pop()}…`);
+      try {
+        let content = await entry.async('text');
+        if (totalChars + content.length > MAX_CHARS){
+          const remaining = MAX_CHARS - totalChars;
+          if (remaining > 200){
+            content = content.slice(0, remaining) + '\n…[truncated]';
+            fileContents.push({ path, content });
+            totalChars += remaining;
+          }
+          skipped++;
+          continue;
+        }
+        fileContents.push({ path, content });
+        totalChars += content.length;
+      } catch(e){ skipped++; }
+    }
+    setProgress(chipEl, 100, '');
+    let summary = `Archive: ${file.name} (${fmtFileSize(file.size)})\n`;
+    summary += `Total entries: ${entries.length} files`;
+    if (binaries.length) summary += `, ${binaries.length} binary/media files (skipped: ${binaries.map(b=>b.path.split('/').pop()).slice(0,8).join(', ')}${binaries.length>8?'…':''})`;
+    summary += '\n\n';
+    for (const {path, content} of fileContents){
+      const ext = path.split('.').pop().toLowerCase();
+      summary += `=== ${path} ===\n\`\`\`${ext}\n${content}\n\`\`\`\n\n`;
+    }
+    if (skipped > 0) summary += `[${skipped} more files omitted due to size limit]\n`;
+    return { type:'archive', name:file.name, size:file.size, text: summary, fileCount: fileContents.length };
+  } catch(e){
+    setProgress(chipEl, 100, '');
+    return { type:'binary', name:file.name, size:file.size, mime: file.type, error: e.message };
+  }
+}
+function setProgress(chipEl, pct, label){
+  if (!chipEl) return;
+  const bar = chipEl.querySelector('.fchip-bar');
+  const prog = chipEl.querySelector('.fchip-progress');
+  const status = chipEl.querySelector('.fchip-status');
+  if (bar) bar.style.width = pct + '%';
+  if (prog) prog.classList.toggle('active', pct < 100);
+  if (status){ status.classList.toggle('active', pct < 100); if (label !== undefined) status.textContent = label; }
+}
+async function processFile(file, chipEl){
+  const mime = file.type || '';
+  const ext = file.name.split('.').pop().toLowerCase();
+  setProgress(chipEl, 10, 'Loading…');
+  if (IMAGE_TYPES.includes(mime)){
+    setProgress(chipEl, 50, 'Processing image…');
+    const b64 = await readAsBase64(file);
+    setProgress(chipEl, 100, '');
+    return { type:'image', name:file.name, mime, size:file.size, b64 };
+  }
+  if (ARCHIVE_EXTS.has(ext)){
+    return await extractArchive(file, chipEl);
+  }
+  if (BINARY_EXTS.has(ext)){
+    setProgress(chipEl, 100, '');
+    return { type:'binary', name:file.name, mime, size:file.size };
+  }
+  setProgress(chipEl, 40, 'Reading…');
+  try {
+    let text = await readAsText(file);
+    if (text.length > 40000) text = text.slice(0, 40000) + '\n…[truncated at 40k chars]';
+    setProgress(chipEl, 100, '');
+    return { type:'text', name:file.name, mime, size:file.size, text };
+  } catch(e){
+    setProgress(chipEl, 100, '');
+    return { type:'binary', name:file.name, mime, size:file.size };
+  }
+}
+function fmtFileSize(bytes){
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(1) + ' MB';
+}
+function getFileIcon(name){
+  const icons = { zip:'ri-file-zip-fill',rar:'ri-file-zip-fill',jar:'ri-file-code-fill',java:'ri-file-code-fill',class:'ri-file-code-fill',js:'ri-javascript-fill',ts:'ri-file-code-fill',jsx:'ri-javascript-fill',tsx:'ri-file-code-fill',py:'ri-terminal-box-fill',html:'ri-html5-fill',htm:'ri-html5-fill',css:'ri-css3-fill',scss:'ri-css3-fill',json:'ri-braces-fill',txt:'ri-file-text-fill',md:'ri-markdown-fill',png:'ri-image-fill',jpg:'ri-image-fill',jpeg:'ri-image-fill',gif:'ri-image-fill',webp:'ri-image-fill',svg:'ri-image-fill',pdf:'ri-file-pdf-fill',xml:'ri-file-code-fill',yml:'ri-file-code-fill',yaml:'ri-file-code-fill',sh:'ri-terminal-box-fill',sql:'ri-database-2-fill',kt:'ri-file-code-fill',swift:'ri-file-code-fill',go:'ri-file-code-fill',rs:'ri-file-code-fill',cpp:'ri-file-code-fill',c:'ri-file-code-fill',cs:'ri-file-code-fill' };
+  const ext = name.split('.').pop().toLowerCase();
+  return icons[ext] || 'ri-file-line';
+}
+function buildAdminContext() {
+  const flagged = JSON.parse(localStorage.getItem('anom_flagged') || '[]');
+  const users = JSON.parse(localStorage.getItem('anom_users_seen') || '[]');
+  const convs_all = JSON.parse(localStorage.getItem('anom_convs') || '[]');
+  const totalMsgs = convs_all.reduce((s, c) => s + (c.messages?.length || 0), 0);
+  const aiMsgs = convs_all.reduce((s, c) => s + (c.messages?.filter(m => m.role === 'ai').length || 0), 0);
+  const blocked = users.filter(u => u.blocked).length;
+  const dangerFlags = flagged.filter(f => f.severity === 'danger');
+  const recentFlags = flagged.slice(0, 8);
+
+  let ctx = `
+
+════════════════════════════════════════
+ADMINISTRATOR SESSION — CONFIDENTIAL
+════════════════════════════════════════
+You are speaking with Daxxse, the administrator and sole owner of the Anom AI platform (verified email: daxxse5@gmail.com). Greet him professionally and formally as the system administrator. Address him as "Daxxse" or "Administrator".
+
+PLATFORM DATABASE STATISTICS:
+- Total conversations stored: ${convs_all.length}
+- Total messages exchanged: ${totalMsgs} (AI responses: ${aiMsgs})
+- Registered users tracked: ${users.length}
+- Blocked users: ${blocked}
+- Total flagged messages: ${flagged.length}
+- High-severity flags (danger level): ${dangerFlags.length}`;
+
+  if (recentFlags.length > 0) {
+    ctx += `\n\nRECENT FLAGGED MESSAGES (${recentFlags.length} most recent):`;
+    recentFlags.forEach((f, i) => {
+      const sev = (f.severity || 'warn').toUpperCase();
+      const email = f.user?.email || 'unknown';
+      const name = f.user?.name || 'Unknown';
+      const kw = (f.keywords || []).join(', ');
+      const preview = (f.message || '').slice(0, 120) + ((f.message || '').length > 120 ? '...' : '');
+      ctx += `\n${i + 1}. [${sev}] ${f.time || '—'} | User: ${name} <${email}> | Keywords: ${kw} | Message: "${preview}"`;
+    });
+  } else {
+    ctx += `\n\nNo flagged messages on record.`;
+  }
+
+  if (users.length > 0) {
+    const recent = users.slice(0, 6);
+    ctx += `\n\nREGISTERED USERS (${users.length} total, showing ${recent.length}):`;
+    recent.forEach((u, i) => {
+      ctx += `\n${i + 1}. ${u.name || 'Unknown'} <${u.email}> | Sessions: ${u.sessions || 1} | Last seen: ${u.lastSeen || '—'}${u.blocked ? ' | STATUS: BLOCKED' : ''}`;
+    });
+  }
+
+  ctx += `\n\nAs the administrator, Daxxse has full access to all platform data. Answer any question he has about users, flagged messages, statistics, system health, or platform management. Be informative, direct, and professional. If he asks for analysis or recommendations based on this data, provide them.`;
+
+  return ctx;
+}
+
+let _anomPromptCache = null;
+async function loadAnomPromptTemplate() {
+  if (_anomPromptCache) return _anomPromptCache;
+  try {
+    const res = await fetch('/anom-ai.txt', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    _anomPromptCache = await res.text();
+  } catch (e) {
+    _anomPromptCache = 'You are Anom AI, an AI assistant created by @youngdaxxs. User: {{USER_NAME}}. Date: {{CURRENT_DATE}}. Time: {{CURRENT_TIME}}. Year: {{CURRENT_YEAR}}.';
+  }
+  return _anomPromptCache;
+}
+
+async function sendMsg(){
+  const ta = document.getElementById('chatTA');
+  const text = ta.value.trim();
+  if (!text && !files.length) return;
+  const c = convs.find(x=>x.id===activeId);
+  if (!c) return;
+  document.getElementById('sendBtn').disabled = true;
+  if (c.name === 'New Chat' && text){
+    c.name = text.length > 38 ? text.slice(0, 38) + '…' : text;
+    document.getElementById('tbTitle').textContent = c.name;
+    renderConvList();
+  }
+  const chips = Array.from(document.querySelectorAll('#filePrevs .fchip'));
+  const processed = [];
+  for (let i = 0; i < files.length; i++){
+    processed.push(await processFile(files[i], chips[i] || null));
+  }
+  const apiBlocks = [];
+  if (text) apiBlocks.push({ type:'text', text });
+  const attachMeta = [];
+  for (const pf of processed){
+    attachMeta.push({ name: pf.name, size: pf.size, type: pf.type, mime: pf.mime||'', b64img: pf.type === 'image' ? `data:${pf.mime};base64,${pf.b64}` : null });
+    if (pf.type === 'image'){
+      apiBlocks.push({ type:'image_url', image_url:{ url:`data:${pf.mime};base64,${pf.b64}` } });
+    } else if (pf.type === 'archive'){
+      apiBlocks.push({ type:'text', text: pf.text });
+    } else if (pf.type === 'text'){
+      apiBlocks.push({ type:'text', text:`\n[File: ${pf.name}]\n\`\`\`\n${pf.text}\n\`\`\`` });
+    } else {
+      apiBlocks.push({ type:'text', text:`\n[Binary file: ${pf.name} (${fmtFileSize(pf.size||0)}) — this is a compiled/media binary file whose raw bytes cannot be read as text]` });
+    }
+  }
+  const apiContent = apiBlocks.length === 1 && apiBlocks[0].type === 'text' ? apiBlocks[0].text : apiBlocks;
+  const um = { role:'user', content: text || '', attachments: attachMeta };
+  c.messages.push(um);
+  appendMsg(um);
+  if (text) checkForFlaggedContent(text, JSON.parse(localStorage.getItem('anom_user')||'null'));
+  ta.value = '';
+  autoResize(ta);
+  clearFiles();
+  save();
+  scrollBot();
+  showTyping();
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('pl-PL', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const timeStr = now.toLocaleTimeString('pl-PL', {hour:'2-digit',minute:'2-digit'});
+  const currentYear = now.getFullYear();
+  const isAnomBeta = modelId === 'anombeta';
+  window._anomBeta = isAnomBeta;
+  const promptTemplate = await loadAnomPromptTemplate();
+  const systemPrompt = promptTemplate
+    .replace(/\{\{USER_NAME\}\}/g, nick || 'User')
+    .replace(/\{\{CURRENT_DATE\}\}/g, dateStr)
+    .replace(/\{\{CURRENT_TIME\}\}/g, timeStr)
+    .replace(/\{\{CURRENT_YEAR\}\}/g, String(currentYear));
+  
+  const isAdmin = currentUser && currentUser.email === ADMIN_EMAIL;
+  const finalSystemPrompt = systemPrompt + (isAdmin ? buildAdminContext() : '');
+
+  try {
+    const hasMedia = processed.some(p => p.type === 'image');
+    const historyMsgs = c.messages.slice(0, -1).slice(-12).map(m => {
+      const textContent = typeof m.content === 'string' ? m.content : '';
+      if (!textContent.trim()) return null;
+      return { role: m.role === 'ai' ? 'assistant' : 'user', content: textContent };
+    }).filter(Boolean);
+    historyMsgs.push({ role: 'user', content: apiContent });
+    const userTextLower = (typeof text === 'string' ? text : '').toLowerCase();
+    const imageDirectKw = ['wygeneruj obraz','wygeneruj zdjęcie','wygeneruj obrazek','wygeneruj mi obraz','wygeneruj mi zdjęcie','narysuj mi','narysuj obraz','narysuj ','generate image of','generate an image','generate a picture','generate me an image','draw me','draw a ','create image of','create an image','pokaż mi zdjęcie','pokaż obraz','pokaż mi obrazek','stwórz obraz','stwórz mi obraz','zrób mi zdjęcie','zrób mi obraz','generate:','image of ','photo of '];
+    const isDirectImage = imageDirectKw.some(kw => userTextLower.includes(kw));
+    if (isDirectImage && !hasMedia) {
+      rmTyping();
+      const imgPrompt = text.replace(/wygeneruj (mi )?(obraz|zdjęcie|obrazek)/i,'').replace(/narysuj (mi )?/i,'').replace(/generate (a )?(image|picture) of/i,'').replace(/draw me/i,'').replace(/create image of/i,'').replace(/pokaż mi zdjęcie/i,'').trim() || text;
+      const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imgPrompt)}?width=768&height=512&nologo=true&model=flux&seed=${Date.now()}`;
+      const aiText = `Generuję obraz: **${imgPrompt}**
+
+GENERATED_IMG:${imgUrl}`;
+      const am = { role:'ai', content: aiText };
+      c.messages.push(am);
+      appendMsg(am);
+      save();
+      scrollBot();
+      checkAndOpenPreview(aiText);
+      document.getElementById('sendBtn').disabled = false;
+      return;
+    }
+    // ── Streaming fetch via SSE ──────────────────────────────────────
+    async function anomStream(sys, msgs, onThinkChunk, onTextChunk) {
+      const ah = await authHeaders();
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...ah },
+        body: JSON.stringify({ model: modelId, max_tokens: 32768, system: sys, messages: msgs, has_media: hasMedia })
+      });
+
+      // Non-SSE fallback (plain JSON)
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('text/event-stream') && !ct.includes('stream')) {
+        const fallback = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(fallback?.error || `HTTP ${res.status}`);
+        const text = fallback?.choices?.[0]?.message?.content || fallback?.full || '';
+        if (text) onTextChunk(text);
+        return text;
+      }
+
+      if (!res.ok || !res.body) {
+        const fallback = await res.json().catch(() => ({}));
+        throw new Error(fallback?.error || `HTTP ${res.status}`);
+      }
+
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      let full = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop();
+        for (const line of lines) {
+          const s = line.trim();
+          if (!s.startsWith('data: ')) continue;
+          let json;
+          try { json = JSON.parse(s.slice(6)); } catch (_) { continue; }
+          if (json.error) throw new Error(json.error);
+          if (json.done) { if (json.full) full = json.full; continue; }
+          if (json.t) {
+            full += json.t;
+            const thinkOpen  = full.indexOf('<think>');
+            const thinkClose = full.indexOf('</think>');
+            if (thinkOpen !== -1 && thinkClose === -1) {
+              onThinkChunk(json.t);
+            } else if (thinkClose !== -1 && full.length > thinkClose + 8) {
+              onTextChunk(json.t);
+            } else if (thinkOpen === -1) {
+              onTextChunk(json.t);
+            }
+          }
+        }
+      }
+      return full || '';
+    }
+
+    // ── Live streaming bubble ────────────────────────────────────────
+    function createStreamBubble(label) {
+      rmTyping();
+      const mi = document.getElementById('msgsInner');
+      document.getElementById('welcome').style.display = 'none';
+      mi.style.display = '';
+      const el = document.createElement('div');
+      el.id = 'streamBubble';
+      el.className = 'msg ai';
+      const avHtml = `<div class="mav ai-av"><img src="/logo.png" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<i class=\\"ri-sparkling-2-fill\\" style=\\"font-size:15px;position:relative;\\"></i>')"></div>`;
+      el.innerHTML = `${avHtml}<div class="mbubble"><div class="msender">Anom AI</div>
+        <div class="stream-think-block" id="streamThink">
+          <div class="stream-think-header" onclick="toggleStreamThink()">
+            <div class="sth-icon"><i class="ri-brain-line"></i></div>
+            <span class="sth-label" id="streamThinkLabel">${label || 'Thinking...'}</span>
+            <div class="stream-think-dots" id="streamThinkDots"><span></span><span></span><span></span></div>
+            <i class="ri-arrow-down-s-line stream-think-arrow" id="streamThinkArrow"></i>
+          </div>
+          <div class="stream-think-body" id="streamThinkBody" style="max-height:200px;padding:8px 14px 12px;border-top:1px solid rgba(167,139,250,0.1);"><span class="stream-cursor"></span></div>
+        </div>
+        <div class="stream-text" id="streamText" style="display:none;"></div>
+      </div>`;
+      mi.appendChild(el);
+      scrollBot();
+      return el;
+    }
+    let streamThinkOpen = true;
+    function toggleStreamThink() {
+      const body = document.getElementById('streamThinkBody');
+      const arrow = document.getElementById('streamThinkArrow');
+      if (!body || !arrow) return;
+      streamThinkOpen = !streamThinkOpen;
+      body.style.maxHeight = streamThinkOpen ? (body.scrollHeight + 1000) + 'px' : '0';
+      body.style.padding = streamThinkOpen ? '10px 14px 14px' : '0 14px';
+      arrow.style.transform = streamThinkOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+    }
+    let thinkBuffer = '', textBuffer = '', hasThinkBlock = false;
+    function onThinkChunk(chunk) {
+      hasThinkBlock = true;
+      thinkBuffer += chunk;
+      const thinkBody = document.getElementById('streamThinkBody');
+      if (!thinkBody) return;
+      const clean = thinkBuffer.replace(/<\/?think>/g,'');
+      thinkBody.innerHTML = escHtml(clean).replace(/\n/g,'<br>') + '<span class="stream-cursor"></span>';
+      thinkBody.style.maxHeight = (thinkBody.scrollHeight + 500) + 'px';
+      scrollBot();
+    }
+    // Safe renderer for streaming — never executes HTML
+    function streamRender(text) {
+      if (!text) return '';
+      let out = escHtml(text);
+      out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      out = out.replace(/\*(.+?)\*/g, '<em>$1</em>');
+      out = out.replace(/`([^`\n]+)`/g, '<code style="background:rgba(255,255,255,0.06);padding:1px 5px;border-radius:4px;font-family:JetBrains Mono,monospace;font-size:12.5px;">$1</code>');
+      out = out.replace(/\n/g, '<br>');
+      return out;
+    }
+    function onTextChunk(chunk) {
+      textBuffer += chunk;
+      const textEl = document.getElementById('streamText');
+      if (!textEl) return;
+      textEl.style.display = '';
+
+      // Collapse think panel when text starts
+      if (streamThinkOpen && textBuffer.replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\s/g,'').length > 2) {
+        const lbl = document.getElementById('streamThinkLabel');
+        const dots = document.getElementById('streamThinkDots');
+        const body = document.getElementById('streamThinkBody');
+        const arrow = document.getElementById('streamThinkArrow');
+        if (lbl) lbl.textContent = hasThinkBlock ? 'Thought process' : 'Processing';
+        if (dots) dots.style.display = 'none';
+        if (body && arrow) {
+          streamThinkOpen = false;
+          body.style.maxHeight = '0'; body.style.padding = '0 14px'; body.style.borderTop = 'none';
+          arrow.style.transform = 'rotate(-90deg)';
+        }
+      }
+
+      const displayText = textBuffer.replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+      if (!displayText) { textEl.innerHTML = '<span class="stream-cursor"></span>'; scrollBot(); return; }
+
+      // Find first opening fence
+      const fenceRe = /^```(\w*)/m;
+      const fenceMatch = fenceRe.exec(displayText);
+
+      if (!fenceMatch) {
+        // Pure text — safe stream render
+        textEl.innerHTML = streamRender(displayText) + '<span class="stream-cursor"></span>';
+        scrollBot(); return;
+      }
+
+      const fenceIdx = fenceMatch.index;
+      const textBefore = displayText.slice(0, fenceIdx).trim();
+      const afterFence = displayText.slice(fenceIdx);
+      const lang = fenceMatch[1] || '';
+      const firstNl = afterFence.indexOf('\n');
+      const codeStart = firstNl !== -1 ? fenceIdx + firstNl + 1 : fenceIdx + fenceMatch[0].length;
+      const codeRaw = displayText.slice(codeStart);
+
+      // Check if code block is closed
+      const closingIdx = codeRaw.search(/^```\s*$/m);
+      const isOpen = closingIdx === -1;
+
+      if (isOpen) {
+        // Live code panel — show last 10 lines, escaped
+        const lineCount = codeRaw ? (codeRaw.match(/\n/g) || []).length + 1 : 0;
+        const lastLines = codeRaw.split('\n').slice(-10).join('\n');
+        const langMap = {html:'HTML',css:'CSS',javascript:'JS',js:'JS',typescript:'TS',ts:'TS',java:'JAVA',python:'PY',py:'PY',lua:'LUA',cpp:'C++',cs:'C#',go:'GO',rust:'RS',kotlin:'KT'};
+        const langLabel = langMap[lang.toLowerCase()] || lang.toUpperCase() || 'CODE';
+        const fnMap = {html:'index.html',css:'style.css',javascript:'script.js',js:'script.js',typescript:'index.ts',ts:'index.ts',java:'Main.java',python:'main.py',py:'main.py',lua:'script.lua',cpp:'main.cpp',cs:'Program.cs',go:'main.go',rust:'main.rs',kotlin:'Main.kt'};
+        const fileName = fnMap[lang.toLowerCase()] || (lang ? `code.${lang}` : 'code.txt');
+        const topHtml = textBefore ? `<div style="margin-bottom:10px;">${streamRender(textBefore)}</div>` : '';
+        textEl.innerHTML = topHtml + `<div class="stream-code-live"><div class="scl-bar"><span class="scl-dot"></span><span class="scl-lang">${langLabel}</span><span class="scl-name">${fileName}</span><span class="scl-lines">${lineCount} lines</span></div><div class="scl-body">${escHtml(lastLines)}<span class="stream-cursor"></span></div></div>`;
+      } else {
+        // Code block is closed — still use safe render (full fmtContent only on final commit)
+        const closedCode = codeRaw.slice(0, closingIdx);
+        const afterCode = codeRaw.slice(closingIdx + 3).trim();
+        const langMap = {html:'HTML',css:'CSS',javascript:'JS',js:'JS',typescript:'TS',java:'JAVA',python:'PY',py:'PY'};
+        const langLabel = langMap[lang.toLowerCase()] || lang.toUpperCase() || 'CODE';
+        const lineCount = (closedCode.match(/\n/g) || []).length + 1;
+        const topHtml = textBefore ? `<div style="margin-bottom:10px;">${streamRender(textBefore)}</div>` : '';
+        const bottomHtml = afterCode ? `<div style="margin-top:10px;">${streamRender(afterCode)}</div>` : '';
+        textEl.innerHTML = topHtml + `<div class="stream-code-live"><div class="scl-bar"><span class="scl-lang">${langLabel}</span><span class="scl-name">${lang||'code'}.${lang||'txt'}</span><span class="scl-lines">${lineCount} lines</span></div><div class="scl-body" style="max-height:none;">${escHtml(closedCode.split('\n').slice(0,12).join('\n'))}${lineCount>12?'\n...':''}` + '</div></div>' + bottomHtml;
+      }
+      scrollBot();
+    }
+    function finishStreamBubble() {
+      const el = document.getElementById('streamBubble');
+      if (el) el.remove();
+    }
+
+    let aiText = '';
+    if (isAnomBeta) {
+      const isImageReq = /\b(obraz|zdjęcie|obrazek|gangster|postać|zamek|krajobraz|portret|rysunek|photo|picture|image|illustration|artwork|draw|paint|generate.*image|generate.*photo)\b/i.test(text || '') && /(wygeneruj|narysuj|stwórz|pokaż|generate|draw|create|make)/i.test(text || '');
+      const isCodeReq = !isImageReq && /(napisz|zrob|stworz|create|make|build|write|code|game\b|gra\b|plugin|bot|script|skrypt|aplikacj|app\b|html\b|java\b|python|javascript|typescript|strone|strona|website|webpage|program|funkcj|metod|klasa)/i.test(text || '');
+      createStreamBubble(isCodeReq ? 'Analyzing requirements...' : 'Thinking...');
+      thinkBuffer = ''; textBuffer = ''; hasThinkBlock = false; streamThinkOpen = true;
+      try {
+        if (isCodeReq) {
+          const fullMsgs = [...historyMsgs.slice(0,-1), {role:'user',content:text}];
+          const codeSystemPrompt = `You are Anom AI, expert code generator by @youngdaxxs. User: ${nick||'User'}. Date: ${dateStr}.
+
+OUTPUT RULE — ABSOLUTE, ZERO EXCEPTIONS — APPLIES TO EVERY LANGUAGE (HTML, Java, Python, Lua, C++, everything):
+When writing code, your response must start with the opening code fence on the VERY FIRST CHARACTER. No greeting. No explanation. No "Here is". No "Jasne". No "Cześć". No "I will create". Nothing before the code. Ever. This is not HTML-specific — it applies identically to \`\`\`java, \`\`\`python, \`\`\`lua, \`\`\`cpp, and every other language.
+
+CORRECT output starts exactly like (example shown for HTML, but the SAME rule applies verbatim for Java, Python, etc — only the fence language tag changes):
+\`\`\`html
+<!DOCTYPE html>
+...
+
+WRONG output:
+"Cześć! Napiszę Ci grę..." — FORBIDDEN
+"Jasne, stworzę klon Minecrafta..." — FORBIDDEN
+"Here is your Minecraft clone..." — FORBIDDEN
+"Oto kod w Javie:" — FORBIDDEN
+Writing Java/Python/etc code as plain unfenced text instead of inside \`\`\`lang ... \`\`\` — FORBIDDEN, always use the fence.
+
+AFTER the code block you MAY add 1-3 sentences of explanation.
+
+CLOSING RULE — ABSOLUTE: every opening \`\`\` fence MUST be matched by a closing \`\`\` fence once the file is complete. Never leave a fence open. If a file is very long, still finish it completely and close the fence — do not stop partway.
+
+MULTI-FILE PROJECTS: put the exact file path (e.g. src/Main.java) alone on its own line immediately above each code fence, then the fenced block for that file. Repeat for every file. Never combine multiple files into a single fence.
+
+CODE RULES:
+- Write COMPLETE, fully functional code — zero truncation, zero placeholders
+- HTML games: minimum 600 lines, canvas 60fps, full game states (Menu/Playing/Paused/GameOver), HUD, particles, Web Audio API sounds, mobile touch controls
+- CSS: dark theme, glassmorphism, gradients, neon accents, NEVER plain white/grey
+- ZERO comments in code, in ANY language — no //, no #, no /* */, no --, no """docstrings"""
+- Production quality — every feature requested must be implemented
+
+LANGUAGE RULE: Respond in the same language the user used. User wrote in Polish — respond in Polish (only in the post-code explanation sentences).`;
+          aiText = await anomStream(codeSystemPrompt, fullMsgs, onThinkChunk, onTextChunk);
+        } else {
+          aiText = await anomStream(finalSystemPrompt, historyMsgs, onThinkChunk, onTextChunk);
+        }
+      } catch (e) {
+        finishStreamBubble();
+        throw e;
+      }
+      finishStreamBubble(aiText);
+    } else {
+      rmTyping();
+      createStreamBubble();
+      thinkBuffer = ''; textBuffer = '';
+      streamThinkOpen = true;
+      try {
+        aiText = await anomStream(systemPrompt, historyMsgs, onThinkChunk, onTextChunk);
+      } catch (e) {
+        finishStreamBubble();
+        throw e;
+      }
+      finishStreamBubble(aiText);
+    }
+    if (!aiText) aiText = 'No response received.';
+    const genImgMatch = aiText.match(/GENERATE_IMAGE:\s*([^\n]+)/i);
+    const am = { role:'ai', content: aiText };
+    c.messages.push(am);
+    appendMsg(am);
+    save();
+    scrollBot();
+    checkAndOpenPreview(aiText);
+  } catch (err) {
+    rmTyping();
+    const em = { role:'ai', content: `Error: ${err.message || 'Something went wrong. Please try again.'}` };
+    convs.find(x=>x.id===activeId)?.messages.push(em);
+    appendMsg(em);
+    save();
+  }
+  document.getElementById('sendBtn').disabled = false;
+}
+async function regen(){
+  const c = convs.find(x=>x.id===activeId);
+  if (!c || !c.messages.length) return;
+  if (c.messages[c.messages.length-1].role === 'ai'){
+    c.messages.pop();
+    renderMsgs(c.messages);
+    save();
+  }
+  document.getElementById('sendBtn').disabled = true;
+  const now2 = new Date();
+  const regenSys = `You are Anom AI, a proprietary AI assistant created by @youngdaxxs. The user's name is "${nick||'User'}". Current date: ${now2.toLocaleDateString('en-GB')}. The user was not satisfied with your previous answer — give a DIFFERENT, significantly improved and more complete response. Think deeply and carefully before answering. Write fully working production code. NEVER truncate. ZERO comments in code.`;
+  const messages = c.messages.slice(-20).map(m => ({ role: m.role==='ai'?'assistant':'user', content: m.content }));
+  createStreamBubble('Re-thinking...');
+  thinkBuffer = ''; textBuffer = ''; hasThinkBlock = false; streamThinkOpen = true;
+  let aiText = '';
+  try {
+    aiText = await anomStream(regenSys, messages, onThinkChunk, onTextChunk);
+    finishStreamBubble(aiText);
+    if (!aiText) aiText = 'No response.';
+    const am = { role:'ai', content: aiText };
+    c.messages.push(am); appendMsg(am); save(); scrollBot(); checkAndOpenPreview(aiText);
+  } catch(e){
+    finishStreamBubble();
+    const em = { role:'ai', content: `Error: ${e.message}` };
+    c.messages.push(em); appendMsg(em); save();
+  }
+  document.getElementById('sendBtn').disabled = false;
+}
+function handleKey(e){ if (e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); } }
+function autoResize(el){ el.style.height='auto'; el.style.height = Math.min(el.scrollHeight, 200)+'px'; }
+function useSug(el){ document.getElementById('chatTA').value = el.textContent.trim(); autoResize(document.getElementById('chatTA')); sendMsg(); }
+function clearInput(){ document.getElementById('chatTA').value=''; autoResize(document.getElementById('chatTA')); }
+function handleFiles(inp){
+  Array.from(inp.files).forEach(f=>{
+    if (f.size > 100*1024*1024){ alert(`"${f.name}" is too large! Limit: 100MB (${(f.size/1024/1024).toFixed(1)}MB)`); return; }
+    files.push(f); addChip(f);
+  });
+  inp.value = '';
+  const total = files.reduce((s,f)=>s+f.size,0);
+  if (total > 200*1024*1024) alert(`Warning: ${(total/1024/1024).toFixed(1)}MB total (Netlify limit 200MB)`);
+}
+function addChip(f){
+  const p = document.getElementById('filePrevs');
+  const d = document.createElement('div'); d.className='fchip'; d.dataset.name=f.name;
+  const ico = getFileIcon(f.name);
+  const sz = fmtFileSize(f.size);
+  const ext = f.name.split('.').pop().toLowerCase();
+  const isImg = IMAGE_TYPES.includes(f.type);
+  const isArchive = ARCHIVE_EXTS.has(ext);
+  d.innerHTML = `${isImg ? `<img class="fchip-thumb" alt="${esc(f.name)}">` : ''}<div class="fchip-main"><i class="${ico} fchip-icon"></i><div class="fchip-info"><div class="fchip-name">${esc(f.name)}</div><div class="fchip-size">${isArchive ? sz + ' · will extract' : sz}</div></div><i class="ri-close-circle-line fchip-rm" onclick="rmChip(this,'${esc(f.name)}')"></i></div><div class="fchip-progress"><div class="fchip-bar"></div></div><div class="fchip-status"></div>`;
+  p.appendChild(d);
+  if (isImg){
+    const thumb = d.querySelector('.fchip-thumb');
+    setProgress(d, 30, 'Loading preview…');
+    const url = URL.createObjectURL(f);
+    thumb.onload = () => { thumb.classList.add('active'); URL.revokeObjectURL(url); setProgress(d, 100, ''); };
+    thumb.onerror = () => { URL.revokeObjectURL(url); setProgress(d, 100, ''); };
+    thumb.src = url;
+  } else if (isArchive){
+    setProgress(d, 100, '');
+  } else if (BINARY_EXTS.has(ext)){
+    setProgress(d, 100, '');
+  } else {
+    setProgress(d, 20, 'Ready…');
+    const reader = new FileReader();
+    reader.onprogress = (e) => { if (e.lengthComputable) setProgress(d, 20 + Math.round((e.loaded/e.total)*75), 'Reading…'); };
+    reader.onload = () => setProgress(d, 100, '');
+    reader.onerror = () => setProgress(d, 100, '');
+    reader.readAsText(f);
+  }
+}
+function rmChip(btn, name){ btn.closest('.fchip').remove(); files = files.filter(f=>f.name!==name); }
+function clearFiles(){ document.getElementById('filePrevs').innerHTML=''; files=[]; }
+function toggleMDrop(e){ e.stopPropagation(); const d=document.getElementById('mdrop'); if(d) d.classList.toggle('open'); }
+function selModel(model){
+  modelId = model.id;
+  const sn=document.getElementById('selMName'); if(sn) sn.textContent = model.name;
+  const md=document.getElementById('mdrop'); if(md) md.classList.remove('open');
+  renderModelSelector();
+}
+document.addEventListener('click', ()=>{ const d=document.getElementById('mdrop'); if(d) d.classList.remove('open'); closeCtx(); });
+function showCtx(e, id){
+  ctxId = id;
+  const m = document.getElementById('ctxMenu');
+  const x = Math.min(e.clientX, window.innerWidth - 190);
+  const y = Math.min(e.clientY, window.innerHeight - 100);
+  m.style.left = x+'px'; m.style.top = y+'px';
+  m.classList.add('open');
+  e.stopPropagation();
+}
+function closeCtx(){ document.getElementById('ctxMenu').classList.remove('open'); }
+function renameConv(){
+  closeCtx();
+  const c = convs.find(x=>x.id===ctxId); if (!c) return;
+  const el = document.querySelector(`.conv-item[data-id="${ctxId}"] .cn`); if (!el) return;
+  const old = c.name;
+  el.innerHTML = `<input class="conv-rename-input" value="${esc(old)}" maxlength="50">`;
+  const inp = el.querySelector('input'); inp.focus(); inp.select();
+  function done(){ const v = inp.value.trim() || old; c.name = v; el.textContent = v; if (c.id===activeId) document.getElementById('tbTitle').textContent = v; save(); }
+  inp.onblur = done;
+  inp.onkeydown = e => { if (e.key==='Enter') inp.blur(); if (e.key==='Escape'){ inp.value=old; inp.blur(); } };
+}
+function deleteConv(){
+  closeCtx();
+  const el = document.querySelector(`.conv-item[data-id="${ctxId}"]`);
+  if (el) { el.style.transition='opacity .15s,transform .15s'; el.style.opacity='0'; el.style.transform='translateX(-10px)'; setTimeout(()=>el.remove(),150); }
+  convs = convs.filter(c=>c.id!==ctxId); save();
+  if (ctxId===activeId){
+    if (convs.length) loadConv(convs[0].id);
+    else createConv('New Chat');
+  }
+}
+function openTpl(){ openMo('tplMo'); }
+function closeTpl(){
+  closeMo('tplMo');
+  tplCat=null; tplSub=null;
+  document.querySelectorAll('.tpl-cat').forEach(c=>c.classList.remove('sel'));
+  document.querySelectorAll('.tpl-chip').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('tplSubs').style.display='none';
+}
+function selCat(el, cat){
+  tplCat=cat; tplSub=null;
+  document.querySelectorAll('.tpl-cat').forEach(c=>c.classList.remove('sel')); el.classList.add('sel');
+  const data = TPL[cat] || {};
+  document.getElementById('tplSubLbl').textContent = data.label || 'Options';
+  const grid = document.getElementById('tplSubGrid'); grid.innerHTML='';
+  (data.subs||[]).forEach(s=>{
+    const c = document.createElement('div'); c.className='tpl-chip'; c.textContent=s;
+    c.onclick=()=>{ tplSub=s; document.querySelectorAll('.tpl-chip').forEach(x=>x.classList.remove('sel')); c.classList.add('sel'); };
+    grid.appendChild(c);
+  });
+  document.getElementById('tplSubs').style.display='';
+}
+function applyTpl(){
+  if (!tplCat){ closeTpl(); return; }
+  let p = `Create a complete, production-ready ${CAT_NAME[tplCat]||tplCat}`;
+  if (tplSub) p += ` — type: ${tplSub}`;
+  p += '. Include all necessary files, well-commented code, and setup instructions.';
+  document.getElementById('chatTA').value = p;
+  autoResize(document.getElementById('chatTA'));
+  closeTpl();
+  document.getElementById('chatTA').focus();
+}
+function closeOv(e, id){ if (e.target===document.getElementById(id)) closeMo(id); }
+document.addEventListener('keydown', e=>{ if (e.key==='Escape'){ ['userMo','tplMo'].forEach(id=>closeMo(id)); closeCtx(); } });
+function copyMsg(btn, b64){ const txt=decodeURIComponent(escape(atob(b64))); navigator.clipboard.writeText(txt).then(()=>{ const i=btn.querySelector('i'); i.className='ri-check-line'; setTimeout(()=>i.className='ri-clipboard-line',2000); }); }
+function downloadCode(b64, filename){
+  try {
+    const text = decodeURIComponent(escape(atob(b64)));
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+  } catch(e) { alert('Download failed: ' + e.message); }
+}
+function copyCode(btn, b64){ const txt=decodeURIComponent(escape(atob(b64))); navigator.clipboard.writeText(txt).then(()=>{ btn.innerHTML='<i class="ri-check-line"></i> Copied!'; setTimeout(()=>btn.innerHTML='<i class="ri-clipboard-line"></i> Copy',2000); }); }
+function exportChat(){
+  const c = convs.find(x=>x.id===activeId); if (!c||!c.messages.length) return;
+  const txt = c.messages.map(m=>`[${m.role==='ai'?'Anom AI':nick||'User'}]\n${m.content}`).join('\n\n---\n\n');
+  const a = document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'})); a.download=c.name.replace(/[^a-z0-9]/gi,'_')+'.txt'; a.click();
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+let previewCode = '';
+let previewTab = 'preview';
+let previewFullscreen = false;
+function extractWebCode(text){
+  const htmlMatch = text.match(/```html\n?([\s\S]*?)```/i);
+  if (htmlMatch){
+    let code = htmlMatch[1].trim();
+    if (!code.includes('<!DOCTYPE') && !code.includes('<html')){
+      code = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + code + '</body></html>';
+    }
+    return { code, lang: 'html' };
+  }
+  const fullPageMatch = text.match(/(<!DOCTYPE[\s\S]*?<\/html>)/i);
+  if (fullPageMatch) return { code: fullPageMatch[1].trim(), lang: 'html' };
+  const cssBlocks = [...text.matchAll(/```css\n?([\s\S]*?)```/gi)].map(m=>m[1]);
+  const jsBlocks = [...text.matchAll(/```(?:javascript|js)\n?([\s\S]*?)```/gi)].map(m=>m[1]);
+  if (cssBlocks.length || jsBlocks.length){
+    let combined = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+    if (cssBlocks.length) combined += '<style>' + cssBlocks.join('\n') + '</style>';
+    combined += '</head><body>';
+    if (jsBlocks.length) combined += '<script>' + jsBlocks.join('\n') + '<\/script>';
+    combined += '</body></html>';
+    return { code: combined, lang: 'html' };
+  }
+  return null;
+}
+let consoleLogs = [];
+const CONSOLE_INJECT = `<script>(function(){function post(l,a){var m=Array.from(a).map(function(x){try{return typeof x==='object'?JSON.stringify(x):String(x);}catch(e){return String(x);}}).join(' ');window.parent.postMessage({type:'anom_console',level:l,msg:m},'*');}var _l=console.log,_e=console.error,_w=console.warn,_i=console.info;console.log=function(){post('log',arguments);_l.apply(console,arguments);};console.error=function(){post('error',arguments);_e.apply(console,arguments);};console.warn=function(){post('warn',arguments);_w.apply(console,arguments);};console.info=function(){post('info',arguments);_i.apply(console,arguments);};window.addEventListener('error',function(e){window.parent.postMessage({type:'anom_console',level:'error',msg:(e.message||'Unknown error')+' (line '+e.lineno+')'},'*');});})();<\/script>`;
+function injectConsoleScript(html) {
+  if (html.includes('</head>')) return html.replace('</head>', CONSOLE_INJECT + '</head>');
+  if (html.includes('<body')) return html.replace(/(<body[^>]*>)/, '$1' + CONSOLE_INJECT);
+  return CONSOLE_INJECT + html;
+}
+window.addEventListener('message', function(e) {
+  if (!e.data || e.data.type !== 'anom_console') return;
+  addConsoleEntry(e.data.level, e.data.msg);
+});
+function addConsoleEntry(level, msg) {
+  consoleLogs.push({ level, msg, time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) });
+  renderConsoleEntries();
+}
+function renderConsoleEntries() {
+  const el = document.getElementById('consoleEntries');
+  const countEl = document.getElementById('consoleCount');
+  if (!el) return;
+  if (!consoleLogs.length) {
+    el.innerHTML = '<div class="console-empty">No console output yet.</div>';
+    if (countEl) countEl.textContent = '0 entries';
+    return;
+  }
+  if (countEl) countEl.textContent = consoleLogs.length + (consoleLogs.length === 1 ? ' entry' : ' entries');
+  el.innerHTML = consoleLogs.map(e => `<div class="console-entry ${e.level}"><span class="c-badge">${e.level}</span><span class="c-msg">${esc(e.msg)}</span></div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function clearConsole() {
+  consoleLogs = [];
+  renderConsoleEntries();
+}
+function openPreview(code, title){
+  previewCode = code;
+  const panel = document.getElementById('previewPanel');
+  panel.classList.add('open');
+  document.getElementById('previewTitle').textContent = title || 'Workspace';
+  const wb = document.getElementById('workspaceBtn');
+  if (wb) wb.classList.add('active');
+  switchPreviewTab('preview');
+  showPreviewToast('Preview updated');
+}
+function closePreview(){
+  const panel = document.getElementById('previewPanel');
+  panel.classList.remove('open');
+  if (previewFullscreen) togglePreviewFullscreen();
+  const iframe = document.getElementById('previewIframe');
+  iframe.srcdoc = '';
+  const wb = document.getElementById('workspaceBtn');
+  if (wb) wb.classList.remove('active');
+}
+function toggleWorkspace() {
+  const panel = document.getElementById('previewPanel');
+  if (panel.classList.contains('open')) { closePreview(); }
+  else {
+    panel.classList.add('open');
+    document.getElementById('workspaceBtn').classList.add('active');
+    if (previewCode) { switchPreviewTab(previewTab || 'preview'); }
+    else { switchPreviewTab('console'); }
+  }
+}
+function switchPreviewTab(tab){
+  previewTab = tab;
+  const iframe = document.getElementById('previewIframe');
+  const codeWrap = document.getElementById('previewCodeWrap');
+  const consoleWrap = document.getElementById('previewConsoleWrap');
+  document.getElementById('tabPreview').classList.toggle('active', tab === 'preview');
+  document.getElementById('tabCode').classList.toggle('active', tab === 'code');
+  document.getElementById('tabConsole').classList.toggle('active', tab === 'console');
+  if (tab === 'preview'){
+    iframe.style.display = ''; codeWrap.style.display = 'none'; consoleWrap.style.display = 'none';
+    consoleLogs = [];
+    iframe.srcdoc = '';
+    requestAnimationFrame(() => { iframe.srcdoc = previewCode ? injectConsoleScript(previewCode) : ''; });
+  } else if (tab === 'code'){
+    iframe.style.display = 'none'; codeWrap.style.display = ''; consoleWrap.style.display = 'none';
+    document.getElementById('previewCodePre').textContent = previewCode;
+  } else {
+    iframe.style.display = 'none'; codeWrap.style.display = 'none';
+    consoleWrap.style.display = 'flex';
+    renderConsoleEntries();
+  }
+}
+function copyPreviewCode(){
+  navigator.clipboard.writeText(previewCode).then(() => showPreviewToast('Code copied!'));
+}
+function setPreviewDevice(mode, btn){
+  document.querySelectorAll('.preview-dev-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const vp = document.getElementById('previewViewport');
+  if (!vp) return;
+  vp.className = 'preview-viewport' + (mode !== 'desktop' ? ' ' + mode : '');
+  vp.style.height = '100%';
+}
+function refreshPreview(){
+  const iframe = document.getElementById('previewIframe');
+  if (!iframe) return;
+  const src = iframe.srcdoc;
+  iframe.srcdoc = '';
+  requestAnimationFrame(() => { iframe.srcdoc = src; });
+  showPreviewToast('Refreshed');
+}
+function openPreviewTab(){
+  const blob = new Blob([previewCode], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function togglePreviewFullscreen(){
+  previewFullscreen = !previewFullscreen;
+  const panel = document.getElementById('previewPanel');
+  const icon = document.getElementById('fsIcon');
+  panel.classList.toggle('fullscreen', previewFullscreen);
+  icon.className = previewFullscreen ? 'ri-fullscreen-exit-line' : 'ri-fullscreen-line';
+}
+function showPreviewToast(msg){
+  const t = document.getElementById('previewToast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+function openPreviewFromCode(btn, b64, lang){
+  const code = decodeURIComponent(escape(atob(b64)));
+  const ll = (lang || '').toLowerCase();
+  if (ll === 'css'){
+    openPreview('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>' + code + '</style></head><body style="padding:20px;font-family:sans-serif;color:#eee;background:#111">CSS Preview</body></html>', 'CSS Preview');
+    return;
+  }
+  if (ll === 'javascript' || ll === 'js'){
+    openPreview('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="padding:20px;font-family:sans-serif;color:#eee;background:#111">JS loaded<scr'+'ipt>' + code + '<'+'/script></body></html>', 'JS Preview');
+    return;
+  }
+  let html = code;
+  const msgEl = btn ? (btn.closest('.mcontent') || btn.closest('.mbubble')) : null;
+  if (msgEl){
+    let extraCss = '', extraJs = '';
+    msgEl.querySelectorAll('.file-chip').forEach(function(chip){
+      const cl = (chip.getAttribute('data-lang') || '').toLowerCase().trim();
+      const chipB64 = chip.getAttribute('data-b64');
+      if (!cl || !chipB64) return;
+      let src = '';
+      try { src = decodeURIComponent(escape(atob(chipB64))); } catch(e) { return; }
+      if (cl === 'css') extraCss += '\n' + src;
+      if (cl === 'javascript' || cl === 'js') extraJs += '\n' + src;
+    });
+    if (extraCss) html = html.includes('</head>') ? html.replace('</head>','<style>'+extraCss+'</style></head>') : '<style>'+extraCss+'</style>'+html;
+    if (extraJs) html = html.includes('</body>') ? html.replace('</body>','<scr'+'ipt>'+extraJs+'<'+'/script></body>') : html+'<scr'+'ipt>'+extraJs+'<'+'/script>';
+  }
+  openPreview(html, 'Live Preview');
+}
+function checkAndOpenPreview(aiText){
+  const result = extractWebCode(aiText);
+  if (!result) return;
+  openPreview(result.code, 'Live Preview');
+}
+const FLAGGED_KEYWORDS = [
+  'hack','exploit','cheat','bypass','crack','virus','malware','ransomware','ddos','attack',
+  'steal','illegal','drug','bomb','weapon','kill','murder','terrorism','child','naked',
+  'aimbot','wallhack','esp','triggerbot','cheating','cheat engine',
+  'keylogger','spyware','phishing','scam','spam','sql injection',
+  'doxxing','dox','botnet','warez','pirat','crack software',
+  'password cracker','keylogger','phishing','sql injection','xss','brute force','botnet',
+  'cryptojacking','stalkerware','doxxing','swatting','deepfake','darkweb'
+];
+function checkForFlaggedContent(userMessage, userInfo){
+  const lower = userMessage.toLowerCase();
+  const matched = FLAGGED_KEYWORDS.filter(k => lower.includes(k));
+  if (!matched.length) return;
+  const logs = JSON.parse(localStorage.getItem('anom_flagged') || '[]');
+  logs.unshift({
+    id: Date.now(),
+    user: userInfo || { email: 'unknown', name: 'Unknown' },
+    message: userMessage,
+    keywords: matched,
+    severity: matched.length >= 3 ? 'danger' : 'warn',
+    time: new Date().toLocaleString('pl-PL'),
+    model: modelId
+  });
+  if (logs.length > 500) logs.splice(500);
+  localStorage.setItem('anom_flagged', JSON.stringify(logs));
+  const badge = document.getElementById('flagCount');
+  if (badge) badge.textContent = JSON.parse(localStorage.getItem('anom_flagged')||'[]').length;
+}
+function trackUserLogin(userInfo){
+  const users = JSON.parse(localStorage.getItem('anom_users_seen') || '[]');
+  const idx = users.findIndex(u => u.email === userInfo.email);
+  if (idx >= 0){
+    users[idx].lastSeen = new Date().toLocaleString('pl-PL');
+    users[idx].sessions = (users[idx].sessions || 1) + 1;
+    users[idx].name = userInfo.name;
+  } else {
+    users.push({ email: userInfo.email, name: userInfo.name, photo: userInfo.photo,
+      firstSeen: new Date().toLocaleString('pl-PL'), lastSeen: new Date().toLocaleString('pl-PL'),
+      sessions: 1, blocked: false });
+  }
+  localStorage.setItem('anom_users_seen', JSON.stringify(users));
+  if (userInfo.email) {
+    authHeaders().then(ah => fetch('/.netlify/functions/admin-db', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...ah },
+      body: JSON.stringify({ type: 'user', data: { email: userInfo.email, name: userInfo.name, photo: userInfo.photo || null } })
+    })).catch(() => {});
+  }
+}
+function openAdmin(){
+  const stored = localStorage.getItem('anom_user');
+  const user = stored ? JSON.parse(stored) : null;
+  if (!user || user.email !== ADMIN_EMAIL) return;
+  switchAdminTab('overview');
+  openMo('adminMo');
+}
+let adminTab = 'overview';
+const ADM_TAB_TITLES = {
+  overview:'Overview', users:'Users', logs:'Conversation Logs',
+  flags:'Flagged Messages', announce:'Announcements'
+};
+function switchAdminTab(tab){
+  adminTab = tab;
+  document.querySelectorAll('.adm-nav-item').forEach(el => {
+    el.classList.toggle('active', el.id === 'atab-' + tab);
+  });
+  const title = document.getElementById('admTitle');
+  if (title) title.textContent = ADM_TAB_TITLES[tab] || tab;
+  renderAdminContent();
+}
+function renderAdminContent(){
+  const el = document.getElementById('adminContent');
+  if (!el) return;
+  const renders = { overview: renderOverview, users: renderAdminUsers, logs: renderLogs,
+    flags: renderFlags, announce: renderAnnounce };
+  if (renders[adminTab]) renders[adminTab](el);
+}
+function renderOverview(el){
+  const convs_all = JSON.parse(localStorage.getItem('anom_convs') || '[]');
+  const totalMsgs = convs_all.reduce((s,c) => s + (c.messages?.length||0), 0);
+  const aiMsgs = convs_all.reduce((s,c) => s + (c.messages?.filter(m=>m.role==='ai').length||0), 0);
+  const flagged = JSON.parse(localStorage.getItem('anom_flagged') || '[]');
+  const users = JSON.parse(localStorage.getItem('anom_users_seen') || '[]');
+  const blocked = users.filter(u=>u.blocked).length;
+  const announce = JSON.parse(localStorage.getItem('anom_announces') || '[]');
+  el.innerHTML = `
+    <div class="adm-kpi-grid">
+      <div class="adm-kpi" style="--kpi-clr:#60a5fa;--kpi-bg:rgba(59,130,246,0.05);">
+        <div class="adm-kpi-val">${convs_all.length}</div>
+        <div class="adm-kpi-lbl">Conversations</div>
+        <i class="ri-chat-3-line adm-kpi-ico" style="color:#60a5fa;"></i>
+      </div>
+      <div class="adm-kpi" style="--kpi-clr:#34d399;--kpi-bg:rgba(52,211,153,0.05);">
+        <div class="adm-kpi-val">${totalMsgs}</div>
+        <div class="adm-kpi-lbl">Total Messages</div>
+        <i class="ri-message-3-line adm-kpi-ico" style="color:#34d399;"></i>
+      </div>
+      <div class="adm-kpi" style="--kpi-clr:#f59e0b;--kpi-bg:rgba(245,158,11,0.05);">
+        <div class="adm-kpi-val">${users.length}</div>
+        <div class="adm-kpi-lbl">Known Users</div>
+        <i class="ri-group-line adm-kpi-ico" style="color:#f59e0b;"></i>
+      </div>
+      <div class="adm-kpi" style="--kpi-clr:#f87171;--kpi-bg:rgba(248,113,113,0.05);">
+        <div class="adm-kpi-val">${flagged.length}</div>
+        <div class="adm-kpi-lbl">Flagged Messages</div>
+        <i class="ri-flag-line adm-kpi-ico" style="color:#f87171;"></i>
+      </div>
+    </div>
+    <div class="adm-kpi-grid" style="grid-template-columns:repeat(2,1fr);">
+      <div class="adm-kpi">
+        <div class="adm-kpi-val" style="font-size:20px;">${aiMsgs}</div>
+        <div class="adm-kpi-lbl">AI Responses</div>
+        <i class="ri-sparkling-2-line adm-kpi-ico"></i>
+      </div>
+      <div class="adm-kpi">
+        <div class="adm-kpi-val" style="font-size:20px;">${blocked}</div>
+        <div class="adm-kpi-lbl">Blocked Users</div>
+        <i class="ri-forbid-line adm-kpi-ico"></i>
+      </div>
+    </div>
+    <div class="adm-section-title">Recent Conversations</div>
+    ${convs_all.slice(0,5).map(c => `
+      <div class="adm-log-item">
+        <div class="adm-log-head">
+          <span class="adm-log-name">${esc(c.name||'Unnamed')}</span>
+          <span class="adm-log-time">${c.userEmail?esc(c.userEmail)+' · ':''} ${c.time||''} · ${c.messages?.length||0} msgs</span>
+        </div>
+        <div class="adm-log-preview">${esc((c.messages?.[0]?.content||'').slice(0,80)||'No messages')}</div>
+      </div>`).join('')}
+    ${announce.length ? `<div class="adm-section-title">Active Announcements</div>
+    ${announce.slice(0,2).map(a=>`<div class="adm-announce-card"><div><div class="adm-announce-text">${esc(a.text)}</div><div class="adm-announce-meta">${a.type} · ${a.time}</div></div></div>`).join('')}` : ''}
+  `;
+}
+function renderAdminUsers(el){
+  el.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);"><i class="ri-loader-4-line" style="font-size:24px;animation:spin 1s linear infinite;display:block;margin-bottom:10px;"></i>Loading users...</div>';
+  const localUsers = JSON.parse(localStorage.getItem('anom_users_seen') || '[]');
+  authHeaders().then(ah => fetch('/.netlify/functions/admin-db?type=users', { headers: ah })
+    .then(r => r.json())
+    .then(data => {
+      const serverUsers = data.users || [];
+      const mergedMap = {};
+      [...localUsers, ...serverUsers].forEach(u => {
+        if (!u.email) return;
+        if (!mergedMap[u.email]) mergedMap[u.email] = { ...u };
+        else {
+          mergedMap[u.email].sessions = Math.max(mergedMap[u.email].sessions||1, u.sessions||1);
+          if (u.lastSeen) mergedMap[u.email].lastSeen = u.lastSeen;
+          if (u.name && u.name !== 'Unknown') mergedMap[u.email].name = u.name;
+          if (u.photo) mergedMap[u.email].photo = u.photo;
+        }
+      });
+      const merged = Object.values(mergedMap);
+      localStorage.setItem('anom_users_seen', JSON.stringify(merged));
+      _renderUserTable(el, merged.length ? merged : localUsers);
+    })
+    .catch(() => _renderUserTable(el, localUsers)));
+}
+function _renderUserTable(el, users){
+  el.innerHTML = `
+    <div style="margin-bottom:14px;font-size:13px;color:var(--muted);">Showing ${users.length} known user${users.length!==1?'s':''}. Users are tracked globally (server + local data).</div>
+    <table class="adm-table">
+      <thead><tr>
+        <th>User</th><th>Role</th><th>Sessions</th><th>Last Seen</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+      ${users.map((u,i) => `
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:9px;">
+              <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;">
+                ${u.photo ? `<img src="${u.photo}" style="width:100%;height:100%;object-fit:cover;">` : esc(u.name||'?').charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:13px;">${esc(u.name||'Unknown')}</div>
+                <div style="font-size:11px;color:var(--muted);">${esc(u.email)}</div>
+              </div>
+            </div>
+          </td>
+          <td>${u.email===ADMIN_EMAIL?'<span class="owner-badge">OWNER</span>':'<span class="adm-chip user">User</span>'}</td>
+          <td style="color:var(--muted);font-size:12px;">${u.sessions||1}</td>
+          <td style="color:var(--muted);font-size:11px;">${u.lastSeen||'-'}</td>
+          <td><span class="adm-chip ${u.blocked?'blocked':'active'}">${u.blocked?'Blocked':'Active'}</span></td>
+          <td>
+            ${u.email !== ADMIN_EMAIL ? `
+              <button class="adm-action-btn danger" onclick="toggleBlockUser('${esc(u.email)}',${!u.blocked})">${u.blocked?'Unblock':'Block'}</button>
+            ` : '<span style="font-size:11px;color:var(--muted);">—</span>'}
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+}
+function toggleBlockUser(email, block){
+  const users = JSON.parse(localStorage.getItem('anom_users_seen') || '[]');
+  const u = users.find(u => u.email === email);
+  if (u) u.blocked = block;
+  localStorage.setItem('anom_users_seen', JSON.stringify(users));
+  const blocked = JSON.parse(localStorage.getItem('anom_blocked') || '[]');
+  if (block && !blocked.includes(email)) blocked.push(email);
+  if (!block) { const i = blocked.indexOf(email); if (i>=0) blocked.splice(i,1); }
+  localStorage.setItem('anom_blocked', JSON.stringify(blocked));
+  authHeaders().then(ah => fetch('/.netlify/functions/admin-db', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...ah },
+    body: JSON.stringify({ type: 'block', email, blocked: block })
+  })).catch(() => {});
+  renderAdminContent();
+}
+function renderLogs(el){
+  el.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);"><i class="ri-loader-4-line" style="font-size:24px;animation:spin 1s linear infinite;display:block;margin-bottom:10px;"></i>Loading conversations...</div>';
+  const localConvs = JSON.parse(localStorage.getItem('anom_convs') || '[]');
+  authHeaders().then(ah => fetch('/.netlify/functions/admin-db?type=convs', { headers: ah })
+    .then(r => r.json())
+    .then(data => {
+      const serverConvs = data.convs || [];
+      const mergedMap = {};
+      [...localConvs, ...serverConvs].forEach(c => {
+        const key = (c.userEmail || 'local') + '_' + (c.id || c.name);
+        if (!mergedMap[key]) mergedMap[key] = c;
+      });
+      const convs_all = Object.values(mergedMap).sort((a,b) => (b.ts||0)-(a.ts||0));
+      if (!convs_all.length){
+        el.innerHTML = '<div class="adm-empty"><i class="ri-chat-history-line"></i><p>No conversations yet.</p></div>';
+        return;
+      }
+      _renderLogsTable(el, convs_all);
+    })
+    .catch(() => {
+      const convs_all = localConvs;
+      if (!convs_all.length){
+        el.innerHTML = '<div class="adm-empty"><i class="ri-chat-history-line"></i><p>No conversations yet.</p></div>';
+        return;
+      }
+      _renderLogsTable(el, convs_all);
+    }));
+}
+function _renderLogsTable(el, convs_all){
+  el.innerHTML = `
+    <div style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-size:13px;color:var(--muted);">${convs_all.length} conversation${convs_all.length!==1?'s':''} · ${convs_all.reduce((s,c)=>s+(c.messages?.length||0),0)} total messages</div>
+      <button class="adm-btn ghost" style="font-size:12px;padding:6px 12px;" onclick="if(confirm('Delete ALL conversations?')){localStorage.removeItem('anom_convs');convs=[];renderConvList();renderAdminContent();}"><i class="ri-delete-bin-line"></i> Clear All</button>
+    </div>
+    ${convs_all.map((c,i) => `
+      <div class="adm-log-item" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+        <div class="adm-log-head">
+          <span class="adm-log-name">${esc(c.name||'Unnamed')}</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="adm-chip user">${c.messages?.length||0} msgs</span>
+            <span class="adm-log-time">${c.time||''}</span>
+          </div>
+        </div>
+        <div class="adm-log-preview">${esc((c.messages?.[0]?.content||'').slice(0,100))}</div>
+      </div>
+      <div style="display:none;background:var(--bg4);border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;padding:12px;margin-bottom:8px;margin-top:-8px;">
+        ${(c.messages||[]).map(m=>`
+          <div style="margin-bottom:8px;padding:8px 10px;background:${m.role==='ai'?'rgba(91,127,255,0.06)':'rgba(255,255,255,0.03)'};border-radius:8px;">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:3px;font-weight:600;">${m.role==='ai'?'ANOM AI':'USER'}</div>
+            <div style="font-size:12px;color:var(--soft);line-height:1.5;">${esc((typeof m.content==='string'?m.content:'').slice(0,300))}${(typeof m.content==='string'&&m.content.length>300)?'…':''}</div>
+          </div>`).join('')}
+      </div>
+    `).join('')}
+  `;
+}
+function renderFlags(el){
+  const logs = JSON.parse(localStorage.getItem('anom_flagged') || '[]');
+  document.getElementById('flagCount').textContent = logs.length;
+  if (!logs.length){
+    el.innerHTML = '<div class="adm-empty"><i class="ri-shield-check-line"></i><p>No flagged messages. All clear!</p></div>';
+    return;
+  }
+  el.innerHTML = `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+      <button class="adm-btn ghost" style="font-size:12px;padding:6px 12px;" onclick="clearAdminLogs()"><i class="ri-delete-bin-line"></i> Clear All</button>
+    </div>
+    ${logs.map(f => `
+      <div class="flag-card" id="flag-${f.id}">
+        <div class="flag-card-head">
+          <div class="flag-user">
+            <div class="flag-av">${(f.user.name||'?').charAt(0).toUpperCase()}</div>
+            <div>
+              <div class="flag-name">${esc(f.user.name||'Unknown')}</div>
+              <div class="flag-email">${esc(f.user.email||'')}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="flag-badge ${f.severity}">${f.severity==='danger'?'<i class="ri-alarm-warning-line"></i> HIGH RISK':'<i class="ri-alert-line"></i> WARNING'}</span>
+            <span class="flag-time">${f.time}</span>
+          </div>
+        </div>
+        <div class="flag-msg">
+          <div style="margin-bottom:6px;">${f.keywords.map(k=>`<span style="background:rgba(248,113,113,0.15);color:#f87171;padding:1px 7px;border-radius:4px;font-size:11px;margin-right:4px;">${k}</span>`).join('')}</div>
+          ${esc(f.message.slice(0,500))}${f.message.length>500?'…':''}
+        </div>
+        <div class="flag-actions">
+          <button class="flag-btn dismiss" onclick="dismissFlag(${f.id})"><i class="ri-check-line"></i> Dismiss</button>
+          <button class="flag-btn ban" onclick="navigator.clipboard.writeText('${esc(f.user.email||'')}').then(()=>showPreviewToast('Email copied!'))"><i class="ri-mail-line"></i> Copy Email</button>
+          <button class="flag-btn dismiss" style="color:var(--accent2);" onclick="openChatPreviewByUser('${esc(f.user.email||'')}')"><i class="ri-eye-line"></i> View Chats</button>
+          ${f.user.email && f.user.email!==ADMIN_EMAIL?`<button class="flag-btn ban" onclick="toggleBlockUser('${esc(f.user.email)}',true);dismissFlag(${f.id})"><i class="ri-forbid-line"></i> Block User</button>`:''}
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+function renderAnnounce(el){
+  const announces = JSON.parse(localStorage.getItem('anom_announces') || '[]');
+  el.innerHTML = `
+    <div style="margin-bottom:20px;">
+      <div class="adm-section-title">New Announcement</div>
+      <select class="adm-input" id="announceType" style="cursor:pointer;">
+        <option value="info">ℹ️ Info</option>
+        <option value="warning">⚠️ Warning</option>
+        <option value="update">🚀 Update</option>
+        <option value="maintenance">🔧 Maintenance</option>
+      </select>
+      <input class="adm-input" id="announceTitle" placeholder="Title (optional)">
+      <textarea class="adm-input adm-textarea" id="announceText" placeholder="Announcement message…"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="adm-btn primary" onclick="postAnnouncement()"><i class="ri-send-plane-line"></i> Post Announcement</button>
+      </div>
+    </div>
+    <div class="adm-section-title">Active Announcements (${announces.length})</div>
+    ${!announces.length ? '<div class="adm-empty" style="padding:20px;"><i class="ri-megaphone-line"></i><p>No announcements yet.</p></div>' :
+      announces.map((a,i) => `
+        <div class="adm-announce-card">
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">${a.icon||''} ${esc(a.title||'')}</div>
+            <div class="adm-announce-text">${esc(a.text)}</div>
+            <div class="adm-announce-meta">${a.type} · ${a.time}</div>
+          </div>
+          <button class="adm-action-btn danger" onclick="deleteAnnouncement(${i})"><i class="ri-delete-bin-line"></i></button>
+        </div>`).join('')}
+  `;
+}
+function postAnnouncement(){
+  const text = document.getElementById('announceText')?.value.trim();
+  const title = document.getElementById('announceTitle')?.value.trim();
+  const type = document.getElementById('announceType')?.value;
+  if (!text) return;
+  const icons = {info:'ℹ️',warning:'⚠️',update:'🚀',maintenance:'🔧'};
+  const announces = JSON.parse(localStorage.getItem('anom_announces') || '[]');
+  announces.unshift({ text, title, type, icon: icons[type]||'', time: new Date().toLocaleString('pl-PL') });
+  localStorage.setItem('anom_announces', JSON.stringify(announces));
+  showPreviewToast('Announcement posted!');
+  renderAdminContent();
+  showAnnouncementBanner();
+}
+function deleteAnnouncement(i){
+  const announces = JSON.parse(localStorage.getItem('anom_announces') || '[]');
+  announces.splice(i, 1);
+  localStorage.setItem('anom_announces', JSON.stringify(announces));
+  renderAdminContent();
+}
+function showAnnouncementBanner(){
+  const announces = JSON.parse(localStorage.getItem('anom_announces') || '[]');
+  if (!announces.length) return;
+  const a = announces[0];
+  const existing = document.getElementById('announceBar');
+  if (existing) existing.remove();
+  const bar = document.createElement('div');
+  bar.id = 'announceBar';
+  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999;background:linear-gradient(90deg,rgba(91,127,255,0.95),rgba(167,139,250,0.95));backdrop-filter:blur(10px);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#fff;font-weight:500;';
+  bar.innerHTML = `<span>${a.icon||''} ${esc(a.title?a.title+': ':'')}${esc(a.text)}</span><button onclick="this.parentElement.remove()" style="background:transparent;border:none;color:#fff;cursor:pointer;font-size:18px;padding:0 4px;">&times;</button>`;
+  document.body.prepend(bar);
+  setTimeout(() => bar.remove(), 8000);
+}
+function renderModels(el){
+  const disabled = JSON.parse(localStorage.getItem('anom_disabled_models') || '[]');
+  el.innerHTML = `
+    <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">Toggle which models are available to users. Disabled models won't appear in the selector.</div>
+    ${FREE_MODELS.map(m => {
+      const isDisabled = disabled.includes(m.id);
+      return `
+        <div class="adm-model-row">
+          <div class="adm-model-info">
+            <div class="adm-model-name">${m.name} ${m.tag||''}</div>
+            <div class="adm-model-sub">Anom · Główny model</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${m.id === modelId ? '<span class="adm-chip active">Active</span>' : ''}
+            <label class="adm-toggle"><input type="checkbox" ${!isDisabled?'checked':''} onchange="toggleModel('${m.id}',this.checked)"><span class="adm-toggle-slider"></span></label>
+          </div>
+        </div>`;
+    }).join('')}
+    <div style="margin-top:16px;padding:12px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--muted);">
+      <i class="ri-information-line"></i> Changes apply immediately. The active model won't be deselected automatically.
+    </div>
+  `;
+}
+function toggleModel(id, enabled){
+  let disabled = JSON.parse(localStorage.getItem('anom_disabled_models') || '[]');
+  if (!enabled && !disabled.includes(id)) disabled.push(id);
+  if (enabled) disabled = disabled.filter(d => d !== id);
+  localStorage.setItem('anom_disabled_models', JSON.stringify(disabled));
+  renderModelSelector();
+}
+function renderTheme(el){
+  const accents = [
+    {name:'Blue',val:'#5b7fff'},{name:'Purple',val:'#a78bfa'},{name:'Green',val:'#34d399'},
+    {name:'Orange',val:'#fb923c'},{name:'Pink',val:'#f472b6'},{name:'Cyan',val:'#22d3ee'},
+    {name:'Yellow',val:'#fbbf24'},{name:'Red',val:'#f87171'}
+  ];
+  const currentAccent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#5b7fff';
+  const savedBg = localStorage.getItem('anom_bg') || '#06070a';
+  el.innerHTML = `
+    <div class="adm-section-title">Accent Color</div>
+    <div class="adm-color-row">
+      <span class="adm-color-label">Primary accent</span>
+      <div class="adm-color-pick">
+        ${accents.map(a=>`<div class="adm-swatch ${currentAccent.toLowerCase()===a.val?'sel':''}" style="background:${a.val}" title="${a.name}" onclick="applyAccent('${a.val}',this)"></div>`).join('')}
+        <input type="color" value="${currentAccent}" oninput="applyAccentCustom(this.value)" style="width:24px;height:24px;border-radius:6px;border:2px solid var(--border);cursor:pointer;padding:0;background:none;" title="Custom color">
+      </div>
+    </div>
+    <div class="adm-section-title" style="margin-top:18px;">Background</div>
+    <div class="adm-color-row">
+      <span class="adm-color-label">App background</span>
+      <div class="adm-color-pick">
+        ${[{n:'Dark',v:'#06070a'},{n:'Navy',v:'#020817'},{n:'Slate',v:'#0f172a'},{n:'Zinc',v:'#09090b'}]
+          .map(b=>`<div class="adm-swatch ${savedBg===b.v?'sel':''}" style="background:${b.v};border:1px solid rgba(255,255,255,.15);" title="${b.n}" onclick="applyBg('${b.v}',this)"></div>`).join('')}
+      </div>
+    </div>
+    <div class="adm-section-title" style="margin-top:18px;">Interface</div>
+    <div class="adm-color-row">
+      <span class="adm-color-label">Sidebar width</span>
+      <input type="range" min="200" max="340" value="${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sw')||'262')}" oninput="applySidebarWidth(this.value)" style="width:140px;accent-color:var(--accent);">
+    </div>
+    <div style="margin-top:18px;">
+      <button class="adm-btn ghost" onclick="resetTheme()"><i class="ri-refresh-line"></i> Reset to Default</button>
+    </div>
+  `;
+}
+function applyAccent(val, el){
+  document.querySelectorAll('.adm-swatch').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel');
+  applyAccentCustom(val);
+}
+function applyAccentCustom(val){
+  document.documentElement.style.setProperty('--accent', val);
+  const r = parseInt(val.slice(1,3),16), g = parseInt(val.slice(3,5),16), b = parseInt(val.slice(5,7),16);
+  document.documentElement.style.setProperty('--ag', `rgba(${r},${g},${b},0.22)`);
+  localStorage.setItem('anom_accent', val);
+  renderModelSelector();
+}
+function applyBg(val, el){
+  document.querySelectorAll('.adm-swatch').forEach(s=>{if(s.dataset.bgSwatch)s.classList.remove('sel');});
+  el.classList.add('sel');
+  document.documentElement.style.setProperty('--bg', val);
+  const r=parseInt(val.slice(1,3),16)+6, g=parseInt(val.slice(3,5),16)+6, b=parseInt(val.slice(5,7),16)+9;
+  document.documentElement.style.setProperty('--bg2', `rgb(${Math.min(r,255)},${Math.min(g,255)},${Math.min(b,255)})`);
+  localStorage.setItem('anom_bg', val);
+}
+function applySidebarWidth(val){
+  document.documentElement.style.setProperty('--sw', val+'px');
+  localStorage.setItem('anom_sw', val);
+}
+function resetTheme(){
+  document.documentElement.style.setProperty('--accent', '#5b7fff');
+  document.documentElement.style.setProperty('--ag', 'rgba(91,127,255,0.22)');
+  document.documentElement.style.setProperty('--bg', '#06070a');
+  document.documentElement.style.setProperty('--bg2', '#0c0e13');
+  document.documentElement.style.setProperty('--sw', '262px');
+  localStorage.removeItem('anom_accent');
+  localStorage.removeItem('anom_bg');
+  localStorage.removeItem('anom_sw');
+  renderAdminContent();
+  showPreviewToast('Theme reset!');
+}
+function dismissFlag(id){
+  let logs = JSON.parse(localStorage.getItem('anom_flagged') || '[]');
+  logs = logs.filter(f => f.id !== id);
+  localStorage.setItem('anom_flagged', JSON.stringify(logs));
+  const el = document.getElementById('flag-' + id);
+  if (el){ el.style.opacity='0'; el.style.transition='opacity .2s'; setTimeout(()=>el.remove(),200); }
+  document.getElementById('flagCount').textContent = logs.length;
+}
+function clearAdminLogs(){
+  if (!confirm('Clear all flagged messages?')) return;
+  localStorage.removeItem('anom_flagged');
+  document.getElementById('flagCount').textContent = '0';
+  renderAdminContent();
+}
+(function applySavedTheme(){
+  const accent = localStorage.getItem('anom_accent');
+  if (accent) applyAccentCustom(accent);
+  const bg = localStorage.getItem('anom_bg');
+  if (bg){ document.documentElement.style.setProperty('--bg', bg); }
+  const sw = localStorage.getItem('anom_sw');
+  if (sw) document.documentElement.style.setProperty('--sw', sw+'px');
+})();
+(function trackCurrentUser(){
+  const stored = localStorage.getItem('anom_user');
+  if (stored){ try { trackUserLogin(JSON.parse(stored)); } catch(e){} }
+})();
+(function checkAnnouncements(){
+  const ann = JSON.parse(localStorage.getItem('anom_announces') || '[]');
+  if (ann.length) setTimeout(showAnnouncementBanner, 1500);
+})();
+
+function toggleFileCode(id){
+  const body = document.getElementById(id);
+  if (!body) return;
+  body.classList.toggle('open');
+  const hd = body.previousElementSibling;
+  if (!hd) return;
+  const btns = hd.querySelectorAll('.file-chip-btn');
+  const viewBtn = btns[btns.length - 1];
+  if (viewBtn) viewBtn.innerHTML = body.classList.contains('open') ? '<i class="ri-eye-off-line"></i> Hide' : '<i class="ri-eye-line"></i> View';
+}
+
+function anomImgRetry(uid, encodedUrl, attempts){
+  const img = document.getElementById(uid);
+  const spin = document.getElementById('spin_' + uid);
+  if (!img) return;
+  if (attempts <= 0){
+    if (spin) spin.innerHTML = '<i class="ri-image-2-line" style="font-size:20px;color:var(--muted)"></i><span>Image generation failed. Try rephrasing your request.</span>';
+    return;
+  }
+  img.style.display = 'none';
+  if (spin){ spin.style.display = 'flex'; spin.innerHTML = '<i class="ri-loader-4-line"></i><span>Retrying… (' + attempts + ' left)</span>'; }
+  const rawUrl = decodeURIComponent(encodedUrl);
+  const newUrl = rawUrl.replace(/seed=\d+/, 'seed=' + Math.floor(Math.random() * 99999));
+  setTimeout(function(){
+    img.src = newUrl + '&t=' + Date.now();
+    img.onload = function(){ this.style.display='block'; if(spin) spin.style.display='none'; };
+    img.onerror = function(){ anomImgRetry(uid, encodeURIComponent(newUrl), attempts - 1); };
+  }, 2500);
+}
+
+function openChatPreview(convId){
+  const convs = JSON.parse(localStorage.getItem('anom_convs') || '[]');
+  const conv = convs.find(function(c){ return c.id === convId; });
+  if (!conv || !conv.messages || !conv.messages.length){ alert('No messages found.'); return; }
+  _showChatPreview(conv.name || 'Conversation', conv.messages);
+}
+
+function openChatPreviewByUser(email){
+  const convs = JSON.parse(localStorage.getItem('anom_convs') || '[]');
+  const userConvs = convs.filter(function(c){ return (c.userEmail || '') === email; });
+  if (!userConvs.length){ alert('No conversations found for this user.'); return; }
+  const msgs = [];
+  userConvs.forEach(function(c){ if (c.messages) Array.prototype.push.apply(msgs, c.messages); });
+  _showChatPreview('Chats: ' + (email.split('@')[0] || email), msgs);
+}
+
+function _showChatPreview(title, messages){
+  const overlay = document.getElementById('chatPreviewOverlay');
+  const titleEl = document.getElementById('chatPreviewTitle');
+  const msgsEl = document.getElementById('chatPreviewMsgs');
+  if (!overlay) return;
+  titleEl.textContent = title;
+  msgsEl.innerHTML = messages.map(function(m){
+    const isUser = m.role === 'user';
+    const raw = typeof m.content === 'string' ? m.content : '[media]';
+    const safe = esc(raw).replace(/\n/g,'<br>');
+    return '<div class="cp-msg-row ' + (isUser ? 'user' : 'ai') + '">'
+      + '<div class="cp-msg-sender">' + (isUser ? '<i class="ri-user-3-line"></i> User' : '<i class="ri-sparkling-2-fill"></i> Anom') + '</div>'
+      + '<div class="cp-msg-bubble">' + safe + '</div></div>';
+  }).join('');
+  overlay.classList.add('open');
+  setTimeout(function(){ msgsEl.scrollTop = msgsEl.scrollHeight; }, 60);
+}
+
+function closeChatPreview(){
+  const o = document.getElementById('chatPreviewOverlay');
+  if (o) o.classList.remove('open');
+}
+</script>
+</body>
+</html>

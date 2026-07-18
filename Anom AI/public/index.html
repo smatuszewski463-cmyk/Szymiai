@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anom AI</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<style>
+:root{--bg:#06070a;--bg2:#0d0f14;--bg3:#12151c;--border:rgba(255,255,255,0.07);--bh:rgba(255,255,255,0.14);--accent:#5b7fff;--accent2:#a78bfa;--ag:rgba(91,127,255,0.25);--text:#f0f2f8;--muted:#6b7280;--soft:#9ca3af;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;scrollbar-width:none;-ms-overflow-style:none;}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;background:rgba(6,7,10,0.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none;}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.btn-ghost{padding:8px 20px;border:1px solid var(--border);background:transparent;color:var(--soft);border-radius:9999px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;text-decoration:none;display:flex;align-items:center;gap:6px;}
+.btn-ghost:hover{border-color:var(--bh);color:var(--text);}
+.btn-primary{padding:8px 22px;background:var(--accent);color:#fff;border:none;border-radius:9999px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none;display:flex;align-items:center;gap:7px;box-shadow:0 0 20px var(--ag);}
+.btn-primary:hover{background:#7090ff;transform:translateY(-1px);}
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px 60px;overflow:hidden;}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+.hero-video-overlay{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 0% 0%,rgba(0,0,0,.85),transparent 70%),radial-gradient(ellipse 60% 55% at 100% 0%,rgba(0,0,0,.85),transparent 70%),radial-gradient(ellipse 65% 60% at 0% 100%,rgba(0,0,0,.9),transparent 70%),radial-gradient(ellipse 65% 60% at 100% 100%,rgba(0,0,0,.9),transparent 70%);}
+.hero-video-overlay::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 0%,transparent 40%,rgba(0,0,0,.35) 100%);}
+.hero > *:not(.hero-video):not(.hero-video-overlay){position:relative;z-index:2;}
+.hero-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(56px,10vw,120px);letter-spacing:-3px;line-height:1;background:linear-gradient(135deg,#fff 0%,var(--accent) 55%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:18px;text-shadow:0 0 60px rgba(91,127,255,.3);}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(34px,5.5vw,60px);font-weight:700;line-height:1.15;letter-spacing:-1.5px;margin-bottom:22px;color:var(--text);display:flex;flex-wrap:wrap;justify-content:center;gap:14px;align-items:center;}
+.hero-title .build-word{color:var(--text);}
+.type-wrap{display:inline-flex;align-items:center;min-height:1.2em;}
+.type-text{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.type-caret{display:inline-block;width:3px;height:1em;background:var(--accent2);margin-left:4px;vertical-align:middle;animation:blink 1s steps(2) infinite;border-radius:2px;}
+@keyframes blink{50%{opacity:0;}}
+.hero-sub{font-size:clamp(15px,2vw,18px);color:#cbd1de;max-width:620px;line-height:1.65;margin-bottom:40px;font-weight:300;}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+.btn-hero-primary{padding:14px 32px;background:#fff;color:#111;border:none;border-radius:9999px;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:all .25s;text-decoration:none;display:flex;align-items:center;gap:8px;box-shadow:0 8px 30px rgba(255,255,255,.15);}
+.btn-hero-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(255,255,255,.25);}
+.btn-hero-ghost{padding:14px 32px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:9999px;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:500;cursor:pointer;transition:all .25s;text-decoration:none;display:flex;align-items:center;gap:8px;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 20px rgba(0,0,0,.2);}
+.btn-hero-ghost:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);transform:translateY(-2px);}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(16px);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.modal-ov.open{opacity:1;pointer-events:all;}
+.modal{background:#0e1016;border:1px solid var(--border);border-radius:24px;padding:40px 36px;width:420px;max-width:92vw;position:relative;transform:translateY(16px) scale(.97);transition:transform .25s;}
+.modal-ov.open .modal{transform:translateY(0) scale(1);}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:8px;background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s;}
+.modal-close:hover{background:rgba(255,255,255,.05);color:var(--text);}
+.modal-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:6px;}
+.modal-subtitle{text-align:center;color:var(--muted);font-size:14px;margin-bottom:28px;}
+.modal-tabs{display:flex;background:rgba(255,255,255,.04);border-radius:12px;padding:4px;margin-bottom:24px;}
+.mtab{flex:1;padding:9px;border-radius:9px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;}
+.mtab.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(91,127,255,.4);}
+.form-group{margin-bottom:14px;}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.form-input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--accent);}
+.form-input::placeholder{color:var(--muted);}
+.form-input.error{border-color:#f87171;}
+.form-error{font-size:12px;color:#f87171;margin-top:4px;display:none;}
+.form-error.show{display:block;}
+.btn-submit{width:100%;padding:13px;background:var(--accent);border:none;border-radius:9999px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;box-shadow:0 0 20px var(--ag);margin-top:6px;}
+.btn-submit:hover{background:#7090ff;}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed;}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.divider span{font-size:12px;color:var(--muted);}
+.btn-google{width:100%;padding:12px 16px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9999px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;}
+.btn-google:hover{background:rgba(255,255,255,.08);border-color:var(--bh);}
+.btn-google svg{width:18px;height:18px;flex-shrink:0;}
+.forgot-link{text-align:right;margin-top:-8px;margin-bottom:12px;}
+.forgot-link a{font-size:12px;color:var(--accent);cursor:pointer;text-decoration:none;}
+.forgot-link a:hover{text-decoration:underline;}
+.modal-note{font-size:12px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.6;}
+.pw-toggle{position:relative;}
+.pw-toggle .form-input{padding-right:42px;}
+.pw-toggle-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px;}
+.pw-strength{height:3px;border-radius:99px;margin-top:6px;transition:all .3s;background:var(--border);}
+.pw-strength-bar{height:100%;border-radius:99px;width:0%;transition:all .3s;}
+.success-box{text-align:center;padding:20px 0;}
+.success-icon{font-size:48px;color:var(--accent);margin-bottom:16px;}
+.success-title{font-size:18px;font-weight:700;margin-bottom:8px;}
+.success-msg{font-size:14px;color:var(--muted);line-height:1.6;}
+.section-wrap{max-width:1080px;margin:0 auto;padding:120px 24px;}
+.section-head{text-align:center;margin-bottom:72px;}
+.section-tag{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);border-radius:100px;font-size:11px;color:var(--soft);font-weight:500;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:22px;}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(32px,4.5vw,52px);font-weight:700;letter-spacing:-1.5px;line-height:1.1;margin-bottom:16px;}
+.section-title .accent{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.section-sub{font-size:16px;color:var(--muted);max-width:520px;line-height:1.65;margin:0 auto;font-weight:300;}
+.feat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:24px;overflow:hidden;}
+@media(max-width:760px){.feat-row{grid-template-columns:1fr;}}
+.feat-cell{background:#08090d;padding:44px 36px;transition:background .3s;}
+.feat-cell:hover{background:#0c0e14;}
+.feat-num{font-family:'Syne',sans-serif;font-size:13px;color:var(--accent2);font-weight:600;letter-spacing:1px;margin-bottom:28px;opacity:.7;}
+.feat-cell-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:10px;letter-spacing:-.5px;}
+.feat-cell-desc{font-size:14px;color:var(--muted);line-height:1.7;font-weight:300;}
+.cta-section{padding:140px 24px 100px;text-align:center;position:relative;}
+.cta-inner{max-width:640px;margin:0 auto;}
+.cta-title{font-family:'Syne',sans-serif;font-size:clamp(36px,5.5vw,64px);font-weight:700;letter-spacing:-2px;line-height:1.05;margin-bottom:20px;}
+.cta-title .accent{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cta-sub{font-size:16px;color:var(--muted);line-height:1.7;margin-bottom:40px;font-weight:300;}
+footer{padding:28px 40px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;position:relative;}
+.footer-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.footer-text{font-size:13px;color:var(--muted);text-align:center;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;}
+.footer-links{display:flex;gap:20px;}
+.footer-links a{font-size:13px;color:var(--muted);text-decoration:none;transition:color .2s;}
+.footer-links a:hover{color:var(--text);}
+@media(max-width:500px){.footer-text{position:static;transform:none;width:100%;}}
+.policy-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(16px);z-index:400;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.policy-modal-ov.open{opacity:1;pointer-events:all;}
+.policy-modal{background:#0e1016;border:1px solid var(--border);border-radius:22px;padding:36px;width:540px;max-width:92vw;max-height:80vh;overflow-y:auto;position:relative;}
+.policy-close{position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:7px;background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.policy-icon{font-size:36px;color:var(--accent);margin-bottom:12px;}
+.policy-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:4px;}
+.policy-date{font-size:12px;color:var(--muted);margin-bottom:24px;}
+.policy-section{margin-bottom:20px;}
+.policy-section h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:7px;}
+.policy-section p{font-size:13px;color:var(--muted);line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="hero">
+  <video class="hero-video" autoplay muted loop playsinline preload="auto">
+    <source src="/video.mp4" type="video/mp4">
+  </video>
+  <div class="hero-video-overlay"></div>
+  <div class="hero-logo">Anom</div>
+  <h1 class="hero-title"><span class="build-word">Build</span><span class="type-wrap"><span class="type-text" id="typeText"></span><span class="type-caret"></span></span></h1>
+  <p class="hero-sub">Turn your ideas into real projects. Describe what you want and let AI write production-ready code in seconds.</p>
+  <div class="hero-actions">
+    <button class="btn-hero-primary" onclick="openModal('register')">Start Building <i class="ri-arrow-right-line"></i></button>
+    <button class="btn-hero-ghost" onclick="openModal('login')"><i class="ri-login-box-line"></i> Sign in</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const words=['Discord Bots','Minecraft Plugins','Minecraft Mods','Websites','Python Scripts','Android Apps'];
+  const el=document.getElementById('typeText');
+  if(!el)return;
+  let wi=0,ci=0,deleting=false;
+  function tick(){
+    const w=words[wi];
+    el.textContent=w.substring(0,ci);
+    if(!deleting&&ci<w.length){ci++;setTimeout(tick,85);}
+    else if(deleting&&ci>0){ci--;setTimeout(tick,40);}
+    else{
+      if(!deleting){deleting=true;setTimeout(tick,1400);}
+      else{deleting=false;wi=(wi+1)%words.length;setTimeout(tick,250);}
+    }
+  }
+  tick();
+})();
+</script>
+
+<div class="section-wrap">
+  <div class="section-head">
+    <div class="section-tag">How it works</div>
+    <h2 class="section-title">From idea to code,<br><span class="accent">in three steps.</span></h2>
+  </div>
+  <div class="feat-row">
+    <div class="feat-cell">
+      <div class="feat-num">01 — Describe</div>
+      <div class="feat-cell-title">Tell Anom what you want</div>
+      <div class="feat-cell-desc">A Discord bot, a Minecraft plugin, a landing page. Plain language is enough.</div>
+    </div>
+    <div class="feat-cell">
+      <div class="feat-num">02 — Generate</div>
+      <div class="feat-cell-title">Production-ready output</div>
+      <div class="feat-cell-desc">Complete files, not snippets. Ready to run, ready to ship.</div>
+    </div>
+    <div class="feat-cell">
+      <div class="feat-num">03 — Ship</div>
+      <div class="feat-cell-title">Preview & iterate</div>
+      <div class="feat-cell-desc">Live preview, instant edits. Keep going until it's exactly right.</div>
+    </div>
+  </div>
+</div>
+
+<div class="cta-section">
+  <div class="cta-inner">
+    <h2 class="cta-title">Build something<br><span class="accent">today.</span></h2>
+    <p class="cta-sub">Free to start. No credit card.</p>
+    <button class="btn-hero-primary" style="display:inline-flex;margin:0 auto;" onclick="openModal('register')">Start Building <i class="ri-arrow-right-line"></i></button>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Anom</div>
+  <div class="footer-text">© 2026 Anom AI</div>
+  <div class="footer-links"><a href="#" onclick="openPrivacy(event)">Privacy</a><a href="#" onclick="openTerms(event)">Terms</a><a href="https://discord.com/users/1150391381752299652" target="_blank">Contact</a></div>
+</footer>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+<style>
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(18px);z-index:400;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.modal-ov.open{opacity:1;pointer-events:all;}
+.modal{background:#0d0f16;border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:36px 32px;width:400px;max-width:92vw;position:relative;transform:translateY(18px) scale(.97);transition:transform .25s;box-shadow:0 30px 80px rgba(0,0,0,.7);}
+.modal-ov.open .modal{transform:translateY(0) scale(1);}
+.modal-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.06);border:none;color:#9ca3af;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all .15s;}
+.modal-close:hover{background:rgba(255,255,255,.1);color:#f0f2f8;}
+.modal-logo{font-family:"Syne",sans-serif;font-weight:800;font-size:26px;background:linear-gradient(135deg,#fff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;margin-bottom:6px;}
+.modal-subtitle{text-align:center;color:#6b7280;font-size:14px;margin-bottom:24px;}
+.modal-tabs{display:flex;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:3px;margin-bottom:22px;gap:3px;}
+.mtab{flex:1;padding:8px;border:none;background:transparent;color:#6b7280;font-size:13px;font-weight:600;cursor:pointer;border-radius:8px;transition:all .15s;font-family:"DM Sans",sans-serif;}
+.mtab.active{background:#5b7fff;color:#fff;box-shadow:0 2px 10px rgba(91,127,255,.4);}
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#f0f2f8;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;font-family:"DM Sans",sans-serif;margin-bottom:14px;}
+.btn-google svg{width:20px;height:20px;flex-shrink:0;}
+.btn-google:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18);}
+.modal-divider{display:flex;align-items:center;gap:12px;margin:14px 0;color:#374151;font-size:12px;}
+.modal-divider::before,.modal-divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.07);}
+.modal-input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:12px 14px;font-size:14px;color:#f0f2f8;font-family:"DM Sans",sans-serif;outline:none;transition:border-color .2s;margin-bottom:10px;}
+.modal-input:focus{border-color:rgba(91,127,255,.5);background:rgba(91,127,255,.05);}
+.modal-input::placeholder{color:#4b5563;}
+.btn-primary-full{width:100%;padding:13px;background:#5b7fff;border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif;transition:all .2s;box-shadow:0 0 20px rgba(91,127,255,.3);margin-top:4px;}
+.btn-primary-full:hover{background:#7090ff;}
+.btn-primary-full:disabled{opacity:.5;cursor:not-allowed;}
+.modal-err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);border-radius:10px;padding:10px 14px;font-size:13px;color:#f87171;margin-bottom:12px;display:none;}
+.modal-err.show{display:block;}
+.modal-ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);border-radius:10px;padding:10px 14px;font-size:13px;color:#34d399;margin-bottom:12px;display:none;}
+.modal-ok.show{display:block;}
+.modal-link{color:#5b7fff;cursor:pointer;font-size:13px;text-align:center;margin-top:12px;display:block;transition:color .15s;}
+.modal-link:hover{color:#a78bfa;}
+.modal-note{font-size:12px;color:#374151;text-align:center;margin-top:16px;line-height:1.6;}
+.forgot-section{display:none;}
+.forgot-section.show{display:block;}
+.back-link{display:flex;align-items:center;gap:5px;color:#6b7280;font-size:13px;cursor:pointer;margin-bottom:16px;transition:color .15s;}
+.back-link:hover{color:#f0f2f8;}
+.policy-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(16px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.policy-modal-ov.open{opacity:1;pointer-events:all;}
+.policy-modal{background:#0d0f16;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:32px;width:560px;max-width:92vw;max-height:80vh;overflow-y:auto;position:relative;}
+.policy-modal::-webkit-scrollbar{width:4px;}
+.policy-modal::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px;}
+.policy-close{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.06);border:none;color:#9ca3af;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.policy-icon{font-size:40px;color:#5b7fff;text-align:center;margin-bottom:12px;}
+.policy-title{font-family:"Syne",sans-serif;font-size:22px;font-weight:700;text-align:center;margin-bottom:4px;}
+.policy-date{font-size:12px;color:#6b7280;text-align:center;margin-bottom:24px;}
+.policy-section{margin-bottom:20px;}
+.policy-section h3{font-size:14px;font-weight:700;color:#a78bfa;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.policy-section p{font-size:13px;color:#9ca3af;line-height:1.7;}
+</style>
+
+<div class="modal-ov" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()"><i class="ri-close-line"></i></button>
+    <div class="modal-logo">Anom</div>
+    <div class="modal-subtitle">Sign in to continue</div>
+    <div id="mainAuthSection">
+      <div class="modal-tabs">
+        <button class="mtab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+        <button class="mtab" id="tabReg" onclick="switchTab('register')">Create Account</button>
+      </div>
+      <button class="btn-google" onclick="handleGoogleLogin()">
+        <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
+      <div class="modal-divider"><span>or</span></div>
+      <div class="modal-err" id="authErr"></div>
+      <div class="modal-ok" id="authOk"></div>
+      <div id="loginFields">
+        <input class="modal-input" type="email" id="emailIn" placeholder="Email address" autocomplete="email">
+        <input class="modal-input" type="password" id="passIn" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleEmailAuth()">
+        <button class="btn-primary-full" id="authBtn" onclick="handleEmailAuth()"><i class="ri-login-box-line"></i> Sign In</button>
+        <span class="modal-link" onclick="showForgotPassword()">Forgot password?</span>
+      </div>
+      <div id="registerFields" style="display:none;">
+        <input class="modal-input" type="text" id="nameIn" placeholder="Display name" autocomplete="name">
+        <input class="modal-input" type="email" id="emailInReg" placeholder="Email address" autocomplete="email">
+        <input class="modal-input" type="password" id="passInReg" placeholder="Password (min 6 chars)" autocomplete="new-password">
+        <input class="modal-input" type="password" id="passInReg2" placeholder="Confirm password" autocomplete="new-password" onkeydown="if(event.key==='Enter')handleEmailAuth()">
+        <button class="btn-primary-full" id="authBtnReg" onclick="handleEmailAuth()"><i class="ri-user-add-line"></i> Create Account</button>
+      </div>
+    </div>
+    <div class="forgot-section" id="forgotSection">
+      <div class="back-link" onclick="hideForgotPassword()"><i class="ri-arrow-left-line"></i> Back to sign in</div>
+      <div style="font-size:32px;text-align:center;margin-bottom:8px;color:#5b7fff;"><i class="ri-lock-password-line"></i></div>
+      <div style="font-weight:700;font-size:16px;text-align:center;margin-bottom:6px;">Reset Password</div>
+      <div style="font-size:13px;color:#6b7280;text-align:center;margin-bottom:18px;">Enter your email and we'll send a reset link.</div>
+      <div class="modal-err" id="forgotErr"></div>
+      <div class="modal-ok" id="forgotOk"></div>
+      <input class="modal-input" type="email" id="forgotEmail" placeholder="Your email address" onkeydown="if(event.key==='Enter')handleForgotPassword()">
+      <button class="btn-primary-full" onclick="handleForgotPassword()"><i class="ri-mail-send-line"></i> Send Reset Email</button>
+    </div>
+    <div class="modal-note">By continuing you agree to our Terms &amp; Privacy Policy.</div>
+  </div>
+</div>
+
+<div class="policy-modal-ov" id="privacyModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="policy-modal">
+    <button class="policy-close" onclick="document.getElementById('privacyModal').classList.remove('open')"><i class="ri-close-line"></i></button>
+    <div class="policy-icon"><i class="ri-shield-check-fill"></i></div>
+    <div class="policy-title">Privacy Policy</div>
+    <div class="policy-date">Last updated: 5 June 2026</div>
+    <div class="policy-section"><h3><i class="ri-information-line"></i> Introduction</h3><p>Anom AI is committed to protecting your personal information and only collects what is necessary to provide the service.</p></div>
+    <div class="policy-section"><h3><i class="ri-database-2-line"></i> Data We Collect</h3><p>We collect your display name, email (via Google or email/password auth), and conversation history stored locally in your browser. We do not store conversations on external servers.</p></div>
+    <div class="policy-section"><h3><i class="ri-eye-off-line"></i> How We Use Your Data</h3><p>Your name personalizes AI responses. Conversation history stays in your browser only.</p></div>
+    <div class="policy-section"><h3><i class="ri-lock-2-line"></i> Security</h3><p>All requests use encrypted HTTPS. Authentication is handled securely by Firebase Auth. You can delete your history anytime via browser storage settings.</p></div>
+  </div>
+</div>
+
+<div class="policy-modal-ov" id="termsModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="policy-modal">
+    <button class="policy-close" onclick="document.getElementById('termsModal').classList.remove('open')"><i class="ri-close-line"></i></button>
+    <div class="policy-icon"><i class="ri-file-text-fill"></i></div>
+    <div class="policy-title">Terms of Service</div>
+    <div class="policy-date">Last updated: 5 June 2026</div>
+    <div class="policy-section"><h3><i class="ri-check-double-line"></i> Acceptance</h3><p>By using Anom AI, you agree to these Terms. If you do not agree, please do not use the service.</p></div>
+    <div class="policy-section"><h3><i class="ri-user-line"></i> Permitted Use</h3><p>Anom AI is intended for software development assistance, code generation, and educational purposes. You may use generated code in personal and commercial projects.</p></div>
+    <div class="policy-section"><h3><i class="ri-forbid-line"></i> Prohibited Use</h3><p>Use Anom AI to generate malicious code, malware, or illegal content. Abuse may result in termination of access.</p></div>
+    <div class="policy-section"><h3><i class="ri-alert-line"></i> Disclaimer</h3><p>Always review and test code before deploying. Anom AI is not responsible for damages caused by generated code.</p></div>
+  </div>
+</div>
+
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAs8UVgQlShkIsi2mSFP6-Jql7dZgACU6w",
+  authDomain: "anom-ai-b80ef.firebaseapp.com",
+  projectId: "anom-ai-b80ef",
+  storageBucket: "anom-ai-b80ef.firebasestorage.app",
+  messagingSenderId: "728976637964",
+  appId: "1:728976637964:web:7a493a7c9046b9f6db6e29"
+};
+
+let auth = null;
+let currentTab = "login";
+let firebaseReady = false;
+
+function initFirebase(){
+  if (typeof firebase === "undefined"){ return; }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    auth = firebase.auth();
+    auth.useDeviceLanguage();
+    firebaseReady = true;
+    auth.onAuthStateChanged(function(user){
+      if (user) {
+        goToPrompt(user);
+      }
+    });
+  } catch(e){ console.error("Firebase init failed:", e.message); }
+}
+
+function goToPrompt(user){
+  const ud = { uid: user.uid, email: user.email, name: user.displayName || user.email.split("@")[0], photo: user.photoURL };
+  localStorage.setItem("anom_user", JSON.stringify(ud));
+  localStorage.setItem("anom_nick", ud.name);
+  sessionStorage.setItem("anom_user", JSON.stringify(ud));
+  window.location.href = "prompt.html";
+}
+
+function openModal(tab){
+  switchTab(tab || "login");
+  document.getElementById("authModal").classList.add("open");
+  setTimeout(() => document.getElementById("emailIn").focus(), 300);
+}
+function closeModal(){
+  document.getElementById("authModal").classList.remove("open");
+  hideForgotPassword(); clearErrors();
+}
+
+function switchTab(tab){
+  currentTab = tab;
+  document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+  document.getElementById("tabReg").classList.toggle("active", tab === "register");
+  document.getElementById("loginFields").style.display = tab === "login" ? "" : "none";
+  document.getElementById("registerFields").style.display = tab === "register" ? "" : "none";
+  clearErrors();
+}
+
+function showForgotPassword(){
+  document.getElementById("mainAuthSection").style.display = "none";
+  document.getElementById("forgotSection").classList.add("show");
+  document.getElementById("forgotEmail").value = document.getElementById("emailIn").value;
+  setTimeout(() => document.getElementById("forgotEmail").focus(), 100);
+}
+function hideForgotPassword(){
+  document.getElementById("mainAuthSection").style.display = "";
+  document.getElementById("forgotSection").classList.remove("show");
+}
+
+function showErr(id, msg){ const el = document.getElementById(id); if(el){ el.textContent = msg; el.classList.add("show"); } }
+function showOk(id, msg){ const el = document.getElementById(id); if(el){ el.textContent = msg; el.classList.add("show"); } }
+function clearErrors(){ ["authErr","authOk","forgotErr","forgotOk"].forEach(id => { const el = document.getElementById(id); if(el){ el.classList.remove("show"); el.textContent = ""; } }); }
+
+function getFriendlyError(code, message){
+  const m = {
+    "auth/user-not-found": "No account found with this email.",
+    "auth/wrong-password": "Incorrect password.",
+    "auth/email-already-in-use": "This email is already registered.",
+    "auth/weak-password": "Password must be at least 6 characters.",
+    "auth/invalid-email": "Please enter a valid email address.",
+    "auth/too-many-requests": "Too many attempts. Try again later.",
+    "auth/network-request-failed": "Network error. Check your connection.",
+    "auth/popup-closed-by-user": "Sign-in cancelled.",
+    "auth/popup-blocked": "Popup was blocked by your browser.",
+    "auth/invalid-credential": "Invalid email or password.",
+    "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase Console.",
+  };
+  return m[code] || message || ("Error: " + (code || "unknown"));
+}
+
+async function handleGoogleLogin(){
+  if (!firebaseReady){ showErr("authErr", "Firebase not configured."); return; }
+  clearErrors();
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    const result = await auth.signInWithPopup(provider);
+    goToPrompt(result.user);
+  } catch(e){
+    if (e.code !== "auth/popup-closed-by-user") showErr("authErr", getFriendlyError(e.code, e.message));
+  }
+}
+
+async function handleEmailAuth(){
+  if (!firebaseReady){ showErr("authErr", "Firebase not configured."); return; }
+  clearErrors();
+  const btnId = currentTab === "login" ? "authBtn" : "authBtnReg";
+  const btn = document.getElementById(btnId);
+  btn.disabled = true;
+  try {
+    if (currentTab === "login"){
+      const email = document.getElementById("emailIn").value.trim();
+      const pass = document.getElementById("passIn").value;
+      if (!email || !pass){ showErr("authErr", "Please fill in all fields."); return; }
+      const result = await auth.signInWithEmailAndPassword(email, pass);
+      goToPrompt(result.user);
+    } else {
+      const name = document.getElementById("nameIn").value.trim();
+      const email = document.getElementById("emailInReg").value.trim();
+      const pass = document.getElementById("passInReg").value;
+      const pass2 = document.getElementById("passInReg2").value;
+      if (!name || !email || !pass){ showErr("authErr", "Please fill in all fields."); return; }
+      if (pass !== pass2){ showErr("authErr", "Passwords do not match."); return; }
+      if (pass.length < 6){ showErr("authErr", "Password must be at least 6 characters."); return; }
+      const cred = await auth.createUserWithEmailAndPassword(email, pass);
+      await cred.user.updateProfile({ displayName: name });
+      await cred.user.reload();
+      goToPrompt(auth.currentUser);
+    }
+  } catch(e){
+    showErr("authErr", getFriendlyError(e.code, e.message));
+  } finally { btn.disabled = false; }
+}
+
+async function handleForgotPassword(){
+  if (!firebaseReady){ showErr("forgotErr", "Firebase not configured."); return; }
+  clearErrors();
+  const email = document.getElementById("forgotEmail").value.trim();
+  if (!email){ showErr("forgotErr", "Please enter your email address."); return; }
+  try {
+    await auth.sendPasswordResetEmail(email, { url: window.location.origin + "/prompt.html" });
+    showOk("forgotOk", "Reset email sent! Check your inbox.");
+  } catch(e){ showErr("forgotErr", getFriendlyError(e.code, e.message)); }
+}
+
+function openPrivacy(e){ e.preventDefault(); document.getElementById("privacyModal").classList.add("open"); }
+function openTerms(e){ e.preventDefault(); document.getElementById("termsModal").classList.add("open"); }
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){
+    closeModal();
+    document.getElementById("privacyModal").classList.remove("open");
+    document.getElementById("termsModal").classList.remove("open");
+  }
+});
+
+const revealEls = document.querySelectorAll(".reveal");
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting){ setTimeout(() => entry.target.classList.add("visible"), i * 80); obs.unobserve(entry.target); }
+  });
+}, { threshold: 0.1 });
+revealEls.forEach(el => obs.observe(el));
+
+initFirebase();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "anom-ai",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "echo 'Build complete'"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0",
+    "jose": "^5.9.6"
+  }
+}
